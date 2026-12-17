@@ -9,14 +9,19 @@
 <link rel="stylesheet" href="minutas.css">
 </head>
 <body>
-  <nav id="zonas"><h1>Relevamiento</h1><div id="lista"></div></nav>
+  <nav id="zonas">
+    <h1>Relevamiento</h1>
+    <div id="avance"><div class="barra"><i id="barra"></i></div><div class="txt" id="avance-txt"></div></div>
+    <div id="lista"></div>
+    <div id="pie"><button id="pend" class="btn"></button><button id="reset" class="enlace">Borrar todo y empezar de cero</button></div>
+  </nav>
   <main id="escena">
     <div class="titulo-zona"><div class="n" id="tz-n"></div><div class="t" id="tz-t"></div></div>
     <div class="ayuda">Arrastrá para girar · rueda para acercar · clic en el cuerpo para ir a esa zona</div>
   </main>
   <section id="panel">
     <div id="contenido"></div>
-    <div id="nav"><button id="ant">← Anterior</button><span class="prog" id="prog"></span><button class="sig" id="sig">Siguiente →</button></div>
+    <div id="nav"><button id="ant">← Anterior</button><span class="prog" id="prog"></span><span class="atajos" id="atajos">← → moverte</span><button class="sig" id="sig">Siguiente →</button></div>
   </section>
 
 <script src="assets/model.js"></script>

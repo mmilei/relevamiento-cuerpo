@@ -52,3 +52,57 @@ label.campo { display: block; color: var(--tx2); font-size: 13px; margin: 14px 0
 #nav .prog { align-self: center; color: var(--tx3); font-size: 13px; }
 
 
+
+/* ---- UX: progreso, estados, atajos ---- */
+#zonas { display: flex; flex-direction: column; }
+#lista { flex: 1; }
+#avance { margin: 0 20px 12px; }
+#avance .barra { height: 4px; background: var(--line2); border-radius: 2px; overflow: hidden; }
+#avance .barra i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .3s; }
+#avance .txt { color: var(--tx3); font-size: 12px; margin-top: 5px; }
+#zonas .nm { flex: 1; }
+#zonas .cnt { color: var(--tx3); font-size: 11px; font-variant-numeric: tabular-nums; }
+#zonas .parcial .dot { background: linear-gradient(90deg, var(--tx3) 50%, transparent 50%); }
+#zonas .completa .dot { background: var(--tx2); border-color: var(--tx2); }
+#zonas .completa { color: var(--tx); }
+#zonas .hallazgo .dot { background: var(--blue); border-color: var(--blue); }
+#zonas .vista .dot { background: none; }
+#zonas .hallazgo.parcial .dot { background: linear-gradient(90deg, var(--blue) 50%, transparent 50%); }
+#pie { padding: 14px 20px 0; display: grid; gap: 10px; }
+#pie .btn { width: 100%; font-size: 13px; padding: 7px 10px; border-color: var(--blue2); background: var(--blue-bg); }
+#pie #pend { margin-left: 0; }
+#pie .enlace { background: none; border: 0; color: var(--tx3); font: inherit; font-size: 12px; cursor: pointer; text-align: left; padding: 0; display: block; width: auto; }
+#pie .enlace:hover { color: var(--tx2); text-decoration: underline; }
+
+.item.resp { border-left: 2px solid var(--blue2); padding-left: 12px; margin-left: -14px; }
+.item.falta .chips button { border-color: var(--tx3); }
+.btn.nada { width: 100%; margin: -8px 0 14px; border-color: var(--blue2); background: var(--blue-bg); }
+kbd { font: inherit; font-size: 11px; color: var(--tx3); border: 1px solid var(--line2); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+.porque { margin: -4px 0 9px; font-size: 12px; color: var(--tx3); }
+.porque summary { cursor: pointer; width: max-content; }
+.porque summary:hover { color: var(--blue); }
+.porque div { margin-top: 4px; color: var(--tx2); }
+.porque .fuente { color: var(--tx3); font-style: italic; }
+ol.pasos { color: var(--tx2); padding-left: 20px; margin: 0 0 16px; }
+ol.pasos li { margin-bottom: 6px; }
+#nav .atajos { align-self: center; color: var(--tx3); font-size: 11px; margin-left: auto; }
+#nav .atajos + .sig, #nav .sig { margin-left: 0; }
+#nav .prog { margin-left: auto; }
+#nav .atajos { margin-left: 12px; margin-right: auto; }
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#contenido.entra { animation: entra .18s ease-out; }
+
+@media (max-width: 1200px) {
+  body { grid-template-columns: 170px minmax(0, 1fr) 400px; }
+  #zonas button { padding: 6px 14px; font-size: 13px; }
+  #avance, #pie { margin-left: 14px; margin-right: 14px; }
+  #pie { padding-left: 0; padding-right: 0; }
+  #nav .atajos { display: none; }
+}
+@media (max-width: 900px) {
+  body { grid-template-columns: 1fr; grid-template-rows: 38vh 1fr; height: auto; min-height: 100vh; overflow: auto; }
+  #zonas { grid-row: 1; max-height: 38vh; }
+  #escena { display: none; }
+  #panel { grid-row: 2; border-left: 0; min-height: 60vh; }
+}
+#nav button, #nav span { white-space: nowrap; }

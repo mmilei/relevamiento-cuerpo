@@ -8,3 +8,7 @@
 #escena .titulo-zona .t { font-size: 28px; font-weight: 300; }
 
 
+/* Hover y botón de giro */
+#escena .tip-zona { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .12s; background: rgba(10,12,15,.88); border: 1px solid rgba(111,182,255,.45); color: var(--tx, #e6e9ed); font-size: 12px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+#escena .giro-btn { position: absolute; right: 20px; bottom: 18px; background: rgba(10,12,15,.7); color: var(--tx2, #aab2bc); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; font: inherit; font-size: 12px; padding: 6px 14px; cursor: pointer; }
+#escena .giro-btn:hover { color: #6fb6ff; border-color: rgba(111,182,255,.6); }
