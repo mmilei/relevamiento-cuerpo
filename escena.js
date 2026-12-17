@@ -21,7 +21,6 @@ const ZONA_GEO = {
   general: zg({ giro: 0, h: 0.5, zoom: 1 }, [0, 9], [0, 9], 0, { tenue: true }),
   piel: zg({ giro: 0, h: 0.5, zoom: 1 }, [0, 9], [0, 9], 0, { tenue: true }),
   cabeza: zg({ giro: 0.35, h: 0.92, zoom: 4.2 }, [0.875, 9], [0, 9], 0, { ancla: { h: 0.968, x: 0, dir: "f" } }),
-  mente: zg({ giro: 0, h: 0.93, zoom: 4.2 }, [0.93, 9], [0, 9], 0, { soft: 0.02, ancla: { h: 0.985, x: 0, dir: "b" } }),
   ojos: zg({ giro: 0, h: 0.935, zoom: 5 }, [0.93, 0.955], [0.012, 0.034], 1, { soft: 0.006, ancla: { h: 0.942, x: 0.022, dir: "f" } }),
   oidos: zg({ giro: 1.5708, h: 0.93, zoom: 5 }, [0.915, 0.948], [0.037, 0.06], 0, { soft: 0.006, ancla: { h: 0.93, x: 0, dir: "l" } }),
   nariz: zg({ giro: 0.3, h: 0.9, zoom: 6 }, [0.905, 0.935], [0, 0.014], 1, { soft: 0.006, ancla: { h: 0.918, x: 0, dir: "f" } }),
@@ -246,7 +245,7 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
   dom.addEventListener("pointerup", e => {
     if (!cuerpo || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
     const id = zonaBajo(e);
-    if (id) ir(PASOS.findIndex(s => s.id === id));
+    const i = PASOS.findIndex(s => s.id === id); if (i >= 0) ir(i);
   });
 
   // ---------- Botón frente / espalda ----------

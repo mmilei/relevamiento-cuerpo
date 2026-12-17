@@ -1,0 +1,42 @@
+# Formato del export `.json`
+
+El botón **Descargar .json** del resumen baja un archivo con esta forma. El mismo archivo se puede volver a cargar con **Cargar .json** (la app toma solo `perfil` y `respuestas`; `turnos` y `hallazgos` se recalculan). Es también lo que va dentro del prompt de **Copiar prompt para tu agente** (ver [para-agentes.md](para-agentes.md)).
+
+Versión actual: **1**. Un cambio que rompa la forma sube `version`; agregar campos opcionales no la sube. Quien lea el archivo debe ignorar las claves que no conozca.
+
+```json
+{
+  "formato": "relevamiento-cuerpo",
+  "version": 1,
+  "fecha": "2026-12-16",
+  "perfil": { "sexo": "f", "edad": "42", "medicacion": "...", "actividad": "...", "actividadDetalle": "...",
+              "alergias": "...", "antecedentes": "...", "familia": "...", "otros": "..." },
+  "turnos": [ { "orden": 1, "especialista": "Clínico (médico de cabecera)", "id": "clinico", "prioridad": "pronto",
+                "alerta": true, "porQue": "...",
+                "minuta": { "vengo": "...", "noto": ["..."], "controlesAtrasados": ["..."], "preguntar": ["..."],
+                            "contexto": ["..."], "llevar": ["..."] } } ],
+  "hallazgos": [ { "id": "ronquido", "zona": "cabeza", "especialista": "orl", "tipo": "sintoma", "alerta": false,
+                   "texto": "Roncás fuerte o te dijeron que parás de respirar dormido",
+                   "intensidad": "moderado", "desde": "hace 6 meses", "detalle": "..." } ],
+  "respuestas": {
+    "items": { "ronquido": { "zona": "cabeza", "pregunta": "...", "respuesta": "Sí", "si": true, "int": 2, "desde": "...", "nota": "..." } },
+    "notasZona": { "cuello": "texto libre de la zona" }
+  }
+}
+```
+
+## Campos
+
+| Campo | Contenido |
+|-------|-----------|
+| `formato`, `version` | Identifican el archivo. `formato` es siempre `"relevamiento-cuerpo"`. |
+| `fecha` | Día del export, `AAAA-MM-DD`. |
+| `perfil` | Solo las claves con valor, todas texto. `sexo` es `"m"`, `"f"` o `"x"` (prefiere no decir); `edad` es texto con los años. El resto es texto libre. |
+| `turnos[]` | Especialistas en el orden en que conviene sacar el turno. `prioridad`: `pronto` (hay una señal de alerta), `alta`, `media` o `baja`. `id` es la clave del especialista en `data.js`. Las listas de `minuta` son frases listas para leer. |
+| `hallazgos[]` | Lo que cuenta como problema: síntomas marcados, controles atrasados, preguntas respondidas en el sentido que importa y notas libres. `tipo`: `sintoma`, `control`, `pregunta`, `nota` (nota libre de una zona) o `contexto`. `zona` es el id de la zona o `"preguntas-extra"`. `especialista` es el id del especialista al que va. `intensidad`, `desde` y `detalle` solo en síntomas. Un ítem oculto por `solo` nunca aparece. |
+| `respuestas.items` | Todo lo contestado (incluidos los "No") por id de ítem. `respuesta` es el texto legible; el resto son los valores crudos: `v` (control: meses desde el último control, `999` nunca, `998` no se acuerda), `si` (booleano), `int` (1 leve, 2 moderado, 3 fuerte), `desde`, `nota`, `txt`. |
+| `respuestas.notasZona` | Texto libre de "¿Algo más en esta zona?", por id de zona. |
+
+## Qué no hay en el archivo
+
+No hay nombre, documento ni contacto: la app no los pide. `perfil.otros`, `medicacion` y los textos libres son lo que la persona escribió; revisalos antes de compartir el archivo.

@@ -8,11 +8,10 @@ Revisadas el 2026-12-16. La app ordena turnos y arma qué decirle al médico: no
 |--------|--------------|
 | [Guía Nacional de HTA, versión breve 2026, Ministerio de Salud AR](https://www.argentina.gob.ar/sites/default/files/guia-breve-hta-2026-14-05.pdf) | Presión: de 18 a 40 años sin factores de riesgo y PA hasta 130/80, al menos 1 vez cada 3 a 5 años; más de 40 años o con riesgo, 1 vez al año. Evitar mate, cafeína y tabaco 30 minutos antes de medirla. |
 | [Vacunación 15 a 64 años, Ministerio de Salud AR](https://www.argentina.gob.ar/salud/vacunas/vacunacion-adultos) | Doble bacteriana: esquema de 3 dosis y refuerzo cada 10 años. Triple viral: 2 dosis con componente sarampión y rubéola; nacidos antes de 1965 se consideran inmunes. Antigripal: solo con factores de riesgo. Fiebre hemorrágica argentina: zona endémica. El control de salud debe incluir oftalmología y odontología. Gratis, sin orden médica. |
-| [USPSTF, recomendaciones A y B](https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics/uspstf-a-and-b-recommendations) | Presión (A, 18+); alcohol (B, 18+); drogas (B, 18+); tabaco (A); depresión (B); ansiedad hasta 64 años (B); VIH 15-65 (A); hepatitis C 18-79 (B); hepatitis B y sífilis según riesgo. Diabetes recién desde los 35 con sobrepeso y estatinas desde los 40: no aplican. |
+| [USPSTF, recomendaciones A y B](https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics/uspstf-a-and-b-recommendations) | Presión (A, 18+); alcohol (B, 18+); drogas (B, 18+); tabaco (A); VIH 15-65 (A); hepatitis C 18-79 (B); hepatitis B y sífilis según riesgo. Diabetes recién desde los 35 con sobrepeso y estatinas desde los 40: no aplican. |
 | [USPSTF, cáncer de piel](https://pubmed.ncbi.nlm.nih.gov/37071089/) | Examen visual por el médico en personas sin síntomas: evidencia insuficiente (I, 2023). No aplica a quien ya notó un lunar que cambió. |
 | [Ministerio de Salud AR, test de VPH](https://www.argentina.gob.ar/salud/glosario/test-VPH) | Test de VPH desde los 30 años; si es negativo, el próximo a los 5 años; menores de 30 se hacen PAP. |
 | [INC, Recomendaciones para el tamizaje organizado de cáncer colorrectal (2023)](https://argentina.gob.ar/sites/default/files/bancos/2023-09/2023-09-recomendaciones-para-el-tamizaje-organizado-cancer-colorrectal-poblacion-de-riesgo-promedio-argentina.pdf) | Riesgo promedio: de 50 a 75 años, test de sangre oculta inmunoquímico cada 2 años; no tamizar de 45 a 49 ni después de 75. |
-| [Centro de Asistencia al Suicida](https://www.asistenciaalsuicida.org.ar/) (vía búsqueda) | Línea 135 (CABA y GBA, gratis) y 0800 345 1435 (todo el país). |
 | [USPSTF, cáncer testicular](https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/testicular-cancer-screening) | Recomienda no hacer tamizaje, ni por el médico ni por autoexamen, en varones sin síntomas (D). Por eso la app ya no marca "no sé hacer el autoexamen" como hallazgo. Lo que sirve es consultar rápido ante un cambio. |
 | [Ministerio de Salud AR, guías de abordaje de tuberculosis](https://santafe.gob.ar/index.php/web/content/download/190092/924735/file/TBC,%20Guia%20para%20el%20diagn%C2%BEstico.pdf) | Tos de 15 días o más = sintomático respiratorio, se estudia. |
 
@@ -30,7 +29,7 @@ Revisadas el 2026-12-16. La app ordena turnos y arma qué decirle al médico: no
 
 ## Práctica habitual, sin guía formal
 
-No encontré una guía argentina ni internacional que fije estos puntos para un varón sano de unos 30 años. Se dejaron porque son lo que el médico suele hacer, y la app lo marca así en la fuente de cada ítem.
+No encontré una guía argentina ni internacional que fije estos puntos para un adulto sano sin controles recientes. Se dejaron porque son lo que el médico suele hacer, y la app lo marca así en la fuente de cada ítem.
 
 - Panel de análisis de base (hemograma, glucemia, perfil lipídico, función renal y hepática, orina): colesterol y glucemia tienen indicación formal más tarde o con riesgo; después de más de 2 años sin ver a nadie, un punto de partida es razonable. Tiroides, hierro, B12 y vitamina D quedaron solo si el clínico los ve necesarios.
 - Control con el clínico cada 3 años y de piel cada 3 años: intervalos orientativos.
@@ -38,7 +37,7 @@ No encontré una guía argentina ni internacional que fije estos puntos para un 
 - Otoscopia y audiometría cada 2 a 3 años, con auriculares diarios: sin guía formal.
 - Apto físico con electrocardiograma anual para deporte intenso o de contacto: lo piden clubes y federaciones; hay debate sobre si el ECG debe sumarse en deportistas jóvenes.
 - Protector bucal a medida, ojo con destellos o sombra en la visión, y los síntomas marcados como alerta (pecho, falta de aire, sangre en heces, desmayo con ejercicio, sordera repentina, pierna hinchada de un solo lado, debilidad con cambios al orinar, bulto): son criterios de consulta rápida de práctica clínica general.
-- Las preguntas de `CONEXIONES` salen de práctica clínica general, no de una guía puntual; la excepción son las dos preguntas de ánimo (USPSTF depresión, PHQ-2) y la de tos de 15 días.
+- Las preguntas de `CONEXIONES` salen de práctica clínica general, no de una guía puntual; la excepción es la de tos de 15 días (guías de tuberculosis).
 - Control ginecológico anual, apto físico anual para deporte intenso o de contacto y protector bucal a medida: práctica habitual.
 
 ## Perfil y condiciones (`solo`)
@@ -50,3 +49,4 @@ El contenido se adapta a sexo y edad con `solo: { sexo, edadMin, edadMax }`. Pre
 - Antitetánica: ahora se llama doble bacteriana, como en el calendario. Se sacó COVID y hepatitis B de la lista de "revisar": hepatitis B y triple viral pasaron a una pregunta sobre el carnet.
 - Se quitó "autoexamen testicular" como hallazgo (USPSTF D).
 - Se sacó la vitamina D, B12 y hierro del pedido por defecto.
+- Se quitó la zona de salud mental: la app es solo de salud física. Si la persona trae un diagnóstico o una medicación, el agente de `docs/para-agentes.md` es quien decide si corresponde sumar otro especialista.

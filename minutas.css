@@ -21,3 +21,9 @@
 .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
 .aviso { color: var(--tx3); font-size: 12px; margin-top: 18px; }
 .ok { color: var(--blue); font-size: 13px; min-height: 20px; }
+
+/* Preguntas extra: un bloque por conexión */
+.cx { margin-top: 22px; }
+.cx h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.cx > .help { color: var(--tx3); font-size: 13px; margin: 0 0 6px; }
+.acciones .btn.pri { margin-left: 0; }

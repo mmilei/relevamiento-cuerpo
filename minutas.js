@@ -1,8 +1,9 @@
 // Dueño: minutas. Hallazgos → turnos priorizados → minutas, vista final, impresión y exportación.
 // Contrato con el resto:
-//   - lee los globales `estado`, `ZONAS`, `ESP`, `RANGOS` y usa `$`, `esc`, `ir`, `guardar` de app.js.
-//   - expone `hallazgos()` (cada ítem con `it` y `esp`), `turnos()`, `markdown()`, `renderResumen()`
-//     y `manejarClickResumen(e)`.
+//   - lee los globales `estado`, `ZONAS`, `ESP`, `RANGOS`, `PROMPT_AGENTE` y usa `$`, `esc`, `ir`, `guardar`,
+//     `aplica`, `itemsVisibles`, `zonasVisibles`, `armarPasos` de app.js.
+//   - expone `hallazgos()` (cada ítem con `it` y `esp`), `conexionesActivas()`, `itemsExtra()`, `turnos()`,
+//     `markdown()`, `exportar()`, `renderResumen()` y `manejarClickResumen(e)`.
 
 // ---------- Hallazgos ----------
 const rangoLabel = v => RANGOS.find(r => r.v === v)?.label || "";
@@ -11,23 +12,39 @@ const INT = ["", "leve", "moderado", "fuerte"];
 const lc = s => (s[1] && s[1] === s[1].toLowerCase() ? s[0].toLowerCase() : s[0]) + s.slice(1);
 const nombreSint = it => it.preguntar.split(": ")[0].replace(/\.$/, "");
 
-function hallazgos() {
+// Un hallazgo por respuesta que cuenta (null si no cuenta).
+function hallazgoDe(it, a) {
+  if (!a) return null;
+  if (it.tipo === "control" && a.v != null && a.v > it.cada)
+    return { esp: it.esp, tipo: "control", it, a, peso: a.v >= 42 ? 2 : 1, txt: `${it.label}: ${rangoLabel(a.v).toLowerCase()}` };
+  if (it.tipo === "sintoma" && a.si) return { esp: it.esp, tipo: "sintoma", it, a, peso: (a.int || 1) + (it.alerta ? 2 : 0), alerta: it.alerta };
+  if (it.tipo === "pregunta" && a.si != null && (a.si !== !!it.invertida)) return { esp: it.esp, tipo: "pregunta", it, a, peso: 1 };
+  if (it.tipo === "nota" && a.txt?.trim()) return { esp: it.esp, tipo: "contexto", it, a, txt: a.txt.trim(), peso: 0 };
+  return null;
+}
+
+function hallazgosZonas() {
   const out = [];
-  for (const z of ZONAS) {
-    for (const it of z.items) {
-      const a = estado.r[it.id]; if (!a) continue;
-      if (it.tipo === "control" && a.v != null && a.v > it.cada)
-        out.push({ esp: it.esp, tipo: "control", it, a, peso: a.v >= 42 ? 2 : 1, txt: `${it.label}: ${rangoLabel(a.v).toLowerCase()}` });
-      if (it.tipo === "sintoma" && a.si)
-        out.push({ esp: it.esp, tipo: "sintoma", it, a, peso: (a.int || 1) + (it.alerta ? 2 : 0), alerta: it.alerta });
-      if (it.tipo === "pregunta" && a.si != null && (a.si !== !!it.invertida))
-        out.push({ esp: it.esp, tipo: "pregunta", it, a, peso: 1 });
-      if (it.tipo === "nota" && a.txt?.trim())
-        out.push({ esp: it.esp, tipo: "contexto", it, a, txt: a.txt.trim(), peso: 0 });
-    }
+  for (const z of zonasVisibles()) {
+    const its = itemsVisibles(z);
+    for (const it of its) { const h = hallazgoDe(it, estado.r[it.id]); if (h) out.push(h); }
     const nz = estado.notas[z.id]?.trim();
-    if (nz) out.push({ esp: z.items[0].esp, tipo: "nota", txt: `${z.nombre}: ${nz}`, peso: 1 });
+    if (nz) out.push({ esp: its[0]?.esp || "clinico", tipo: "nota", zona: z.id, txt: `${z.nombre}: ${nz}`, peso: 1 });
   }
+  return out;
+}
+
+// Conexiones que se activan: todos los `si` son hallazgos de zona, al menos un `alguno`, y el perfil las admite.
+function conexionesActivas() {
+  const ids = new Set(hallazgosZonas().filter(h => h.it && h.tipo !== "contexto").map(h => h.it.id));
+  return window.CONEXIONES.filter(c => aplica(c.solo) && c.si.every(i => ids.has(i)) && (!c.alguno || c.alguno.some(i => ids.has(i)))
+    && c.preguntas.some(it => aplica(it.solo)));
+}
+const itemsExtra = () => conexionesActivas().flatMap(c => c.preguntas.filter(it => aplica(it.solo)));
+
+function hallazgos() {
+  const out = hallazgosZonas();
+  for (const it of itemsExtra()) { const h = hallazgoDe(it, estado.r[it.id]); if (h) out.push(h); }
   return out;
 }
 
@@ -82,7 +99,6 @@ function porQue(t) {
 const LLEVAR = {
   clinico: "carnet de vacunas, lista de la medicación que tomo",
   cardio: "electros o análisis anteriores, lista de la medicación",
-  psiq: "lista de la medicación y recetas anteriores",
   oftalmo: "anteojos o lentes de contacto actuales",
   odonto: "radiografías anteriores",
   dermato: "fotos de lo que va cambiando",
@@ -90,15 +106,17 @@ const LLEVAR = {
   neuro: "estudios de imágenes anteriores",
   orl: "audiometrías anteriores",
 };
-const DATOS_LABEL = { edad: "Edad", medicacion: "Medicación actual", alergias: "Alergias a medicamentos",
-  antecedentes: "Operaciones o enfermedades previas", familia: "Antecedentes familiares" };
+const DATOS_LABEL = { sexo: "Sexo", edad: "Edad", medicacion: "Medicación actual", actividad: "Actividad física",
+  actividadDetalle: "Detalle de la actividad", alergias: "Alergias a medicamentos",
+  antecedentes: "Operaciones o enfermedades previas", familia: "Antecedentes familiares", otros: "Otros datos" };
+const SEXO_TXT = { m: "hombre", f: "mujer", x: "prefiere no decir" };
 const etiquetaDato = k => DATOS_LABEL[k] || (k[0].toUpperCase() + k.slice(1).replace(/([A-Z])/g, " $1").toLowerCase());
 
 const orden = k => { const i = Object.keys(DATOS_LABEL).indexOf(k); return i < 0 ? 99 : i; };
 function datosTexto() {
   return Object.entries(estado.datos || {}).filter(([, v]) => v != null && typeof v !== "object" && String(v).trim())
     .sort(([a], [b]) => orden(a) - orden(b))
-    .map(([k, v]) => `${etiquetaDato(k)}: ${String(v).trim()}${k === "edad" && /^\d+$/.test(String(v).trim()) ? " años" : ""}`);
+    .map(([k, v]) => `${etiquetaDato(k)}: ${k === "sexo" ? SEXO_TXT[v] || v : String(v).trim()}${k === "edad" && /^\d+$/.test(String(v).trim()) ? " años" : ""}`);
 }
 
 const MAX_NOTO = 6, MAX_PEDIR = 8;
@@ -127,34 +145,73 @@ function minuta(t) {
 }
 const RESPUESTAS = ["Diagnóstico o qué me dijo", "Estudios o recetas que me pidió", "Cuándo vuelvo"];
 
-// ---------- Markdown para el vault ----------
+// ---------- Markdown ----------
 function hoy() { return new Date().toLocaleDateString("sv-SE"); }
 
 function minutaMd(t, i, f) {
   const m = minuta(t), L = [];
   L.push(`### ${i + 1}. ${m.nombre}`, "", `*Minuta para leer en la consulta. Relevamiento del ${f}. Turno: ____*`, "", `**${m.vengo}**`, "");
-  if (m.noto.length) L.push("**Lo que noto:**", ...m.noto.map(x => `- ${x}`), ...(m.notoMas ? [`- (y ${m.notoMas} más en la app)`] : []), "");
+  if (m.noto.length) L.push("**Lo que noto:**", ...m.noto.map(x => `- ${x}`), ...(m.notoMas ? [`- (y ${m.notoMas} más)`] : []), "");
   if (m.controles.length) L.push("**Controles atrasados:**", ...m.controles.map(x => `- ${x}`), "");
-  if (m.pedir.length) L.push("**Quiero pedir o preguntar:**", ...m.pedir.map(x => `- ${x}`), ...(m.pedirMas ? [`- (y ${m.pedirMas} más en la app)`] : []), "");
+  if (m.pedir.length) L.push("**Quiero pedir o preguntar:**", ...m.pedir.map(x => `- ${x}`), ...(m.pedirMas ? [`- (y ${m.pedirMas} más)`] : []), "");
   if (m.contexto.length) L.push("**Contexto:**", ...m.contexto.map(x => `- ${x}`), "");
   L.push(`**Qué llevar:** ${m.llevar.join(", ")}.`, "", "**Respuestas del médico:**", ...RESPUESTAS.map(r => `- ${r}: `), "");
   return L.join("\n");
 }
 
 function markdown() {
-  const ts = turnos(), f = hoy();
-  const L = ["---", "type: reference", `title: "Relevamiento del cuerpo ${f}"`, `created: ${f}`, `updated: ${f}`,
-    "tags:", "  - reference", "  - salud", "  - turnos-medicos", "related:", '  - "[[Salud]]"', "---", "",
+  const ts = turnos(), f = hoy(), datos = datosTexto();
+  const L = ["---", `title: "Relevamiento del cuerpo ${f}"`, `date: ${f}`, "tags: [salud, turnos-medicos]", "---", "",
     `# Relevamiento del cuerpo — ${f}`, "",
-    "Hecho con la app `workspace/relevamiento-cuerpo/`. Ordena turnos y arma una minuta por especialista; no reemplaza la consulta.", "",
-    "## Turnos a sacar, en orden", ""];
+    "Ordena los turnos médicos a sacar y arma una minuta por especialista. No diagnostica ni reemplaza la consulta.", ""];
+  if (datos.length) L.push("## Datos de la persona", "", ...datos.map(x => `- ${x}`), "");
+  L.push("## Turnos a sacar, en orden", "");
   ts.forEach(t => L.push(`- [ ] Sacar turno: ${nombreEsp(t.esp)} — ${t.prio}. ${porQue(t)}`));
   const alertas = hallazgos().filter(h => h.alerta);
-  if (alertas.length) L.push("", "> [!warning] No esperar al orden de la lista",
-    "> " + alertas.map(h => nombreSint(h.it).toLowerCase()).join("; ") + ". Si es fuerte o empezó hace poco, consultar pronto.");
+  if (alertas.length) L.push("", "> **No esperar al orden de la lista:** " + alertas.map(h => nombreSint(h.it).toLowerCase()).join("; ") +
+    ". Si es fuerte o empezó hace poco, consultar pronto.");
   L.push("", "## Minutas", "", "Cada sección se puede leer sola en la consulta.", "");
   ts.forEach((t, i) => L.push(minutaMd(t, i, f)));
   return L.join("\n");
+}
+
+// ---------- Export JSON (formato documentado en docs/formato-export.md) ----------
+const FORMATO = "relevamiento-cuerpo", VERSION = 1;
+const RESP = a => a.v !== undefined ? rangoLabel(a.v) : a.si !== undefined ? (a.si ? "Sí" : "No") : a.txt;
+function exportar() {
+  const f = hoy(), items = [...zonasVisibles().flatMap(z => itemsVisibles(z).map(it => [it, z.id])), ...itemsExtra().map(it => [it, "preguntas-extra"])];
+  const zonaDe = Object.fromEntries(items.map(([it, z]) => [it.id, z]));
+  const items_ = {};
+  for (const [it, z] of items) {
+    const a = estado.r[it.id]; if (!a || !respondido(it, a)) continue;
+    items_[it.id] = { zona: z, pregunta: it.label, respuesta: RESP(a), ...Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined && v !== "")) };
+  }
+  return {
+    formato: FORMATO, version: VERSION, fecha: f,
+    perfil: Object.fromEntries(Object.entries(estado.datos).filter(([, v]) => String(v ?? "").trim())),
+    turnos: turnos().map((t, i) => { const m = minuta(t); return {
+      orden: i + 1, especialista: nombreEsp(t.esp), id: t.esp, prioridad: t.prio, alerta: t.alerta, porQue: porQue(t),
+      minuta: { vengo: m.vengo, noto: m.noto, controlesAtrasados: m.controles, preguntar: m.pedir, contexto: m.contexto, llevar: m.llevar } }; }),
+    hallazgos: hallazgos().map(h => ({
+      ...(h.it ? { id: h.it.id } : {}), zona: h.zona || zonaDe[h.it?.id] || null, especialista: h.esp, tipo: h.tipo, alerta: !!h.alerta,
+      texto: h.txt || (h.it.label + (h.tipo === "pregunta" ? (h.a.si ? " Sí." : " No.") : "")),
+      ...(h.tipo === "sintoma" ? { intensidad: INT[h.a.int || 1], desde: h.a.desde || undefined, detalle: h.a.nota || undefined } : {}) })),
+    respuestas: { items: items_, notasZona: Object.fromEntries(Object.entries(estado.notas).filter(([, v]) => v?.trim())) },
+  };
+}
+const exportarTexto = () => JSON.stringify(exportar(), null, 2);
+
+// Prompt para pegar en cualquier asistente: las instrucciones (docs/para-agentes.md) más el JSON.
+const promptAgente = () => `${window.PROMPT_AGENTE.trim()}\n\n---\n\n## Datos del relevamiento (JSON)\n\n\`\`\`json\n${exportarTexto()}\n\`\`\`\n`;
+
+// Carga un .json exportado: solo toma perfil y respuestas; turnos y hallazgos se recalculan.
+function importar(d) {
+  if (d?.formato !== FORMATO || !d.respuestas?.items) throw new Error("formato");
+  const r = {};
+  for (const [id, x] of Object.entries(d.respuestas.items))
+    r[id] = Object.fromEntries(["v", "si", "int", "desde", "nota", "txt"].filter(k => x[k] !== undefined).map(k => [k, x[k]]));
+  Object.assign(estado, { r, notas: { ...d.respuestas.notasZona }, datos: { ...d.perfil }, vistos: {}, ejemplo: false });
+  armarPasos(); guardar(); ir(0);
 }
 
 // ---------- HTML de una minuta (panel y hoja impresa) ----------
@@ -221,13 +278,16 @@ function renderResumen() {
     <button class="btn" data-copiar="${esc(t.esp)}">Copiar esta minuta</button></details>`).join("");
   h += `<div class="acciones">
     <button class="btn pri" id="ver-min">Ver / imprimir minutas</button>
-    <button class="btn" id="dl-md">Descargar .md para el vault</button>
-    <button class="btn" id="cp-md">Copiar todo</button>
-    <button class="btn" id="dl-json">Respaldo .json</button>
-    <button class="btn" id="up-json">Cargar respaldo</button></div>
+    <button class="btn" id="cp-prompt">Copiar prompt para tu agente</button>
+    <button class="btn" id="dl-md">Descargar .md</button>
+    <button class="btn" id="cp-md">Copiar .md</button>
+    <button class="btn" id="dl-json">Descargar .json</button>
+    <button class="btn" id="up-json">Cargar .json</button></div>
     <div class="ok" id="ok"></div>
     <p class="aviso">Sirve para ordenarte y llegar con todo dicho; no reemplaza lo que decida el médico.
-    El .md lleva una tarea "Sacar turno" por especialista.</p>`;
+    El .json guarda tus respuestas y se puede volver a cargar. El prompt para tu agente incluye todas tus respuestas:
+    pegalo solo en un asistente en el que confíes. Un agente puede conectar cosas que acá no, por ejemplo una medicación
+    con un especialista; revisá lo que proponga con tu médico.</p>`;
   return h;
 }
 
@@ -240,14 +300,14 @@ function manejarClickResumen(e) {
     const ts = turnos(), i = ts.findIndex(t => t.esp === b.dataset.copiar);
     copiar(minutaMd(ts[i], i, hoy())).then(ok => aviso(ok ? "Minuta copiada." : "No pude copiar."));
   }
-  if (b.id === "dl-json") descargar(`relevamiento-cuerpo-${hoy()}.json`, JSON.stringify(estado, null, 2), "application/json");
+  if (b.id === "dl-json") { descargar(`relevamiento-cuerpo-${hoy()}.json`, exportarTexto(), "application/json"); aviso("Descargado."); }
+  if (b.id === "cp-prompt") copiar(promptAgente()).then(ok => aviso(ok ? "Prompt copiado: pegalo en tu asistente." : "No pude copiar."));
   if (b.id === "up-json") {
     const inp = Object.assign(document.createElement("input"), { type: "file", accept: ".json" });
     inp.onchange = async () => {
       try {
-        const d = JSON.parse(await inp.files[0].text());
-        Object.assign(estado, { r: {}, notas: {}, datos: {}, vistos: {} }, d); guardar(); ir(estado.paso);
-      } catch { aviso("Ese archivo no es un respaldo válido."); }
+        importar(JSON.parse(await inp.files[0].text()));
+      } catch { aviso("Ese archivo no es un .json de este relevamiento."); }
     };
     inp.click();
   }
