@@ -117,6 +117,7 @@ function chips(nombre, opciones, actual) {
 
 const dchips = (k, opciones) => `<div class="chips" data-d="${k}">` + opciones.map(([v, l]) =>
   `<button data-dv="${esc(v)}" class="${estado.datos[k] === v ? "on" : ""}">${esc(l)}</button>`).join("") + "</div>";
+let masAbierto;   // estado del desplegable de datos extra del perfil (render() rearma el HTML)
 const SEXOS = [["m", "Hombre"], ["f", "Mujer"], ["x", "Prefiero no decir"]];
 const ACTIVIDADES = ["Casi no me muevo", "Camino o me muevo poco", "Hago ejercicio regular", "Entreno fuerte o hago deporte de contacto"].map(x => [x, x]);
 
@@ -161,24 +162,32 @@ function render() {
   let h = "";
   if (paso.id === "datos") {
     const d = estado.datos;
-    h = `<h2>Antes de arrancar</h2>
-      <ol class="pasos"><li>Recorrés el cuerpo de cabeza a pies, una zona por vez.</li>
-        <li>En cada zona marcás hace cuánto fue el último control y qué te molesta. Si no hay nada, un clic en <b>Nada en esta zona</b>.</li>
-        <li>Al final sale la lista de turnos en orden y una minuta por especialista.</li></ol>
-      <p class="sub">Podés cortar y seguir otro día: todo se guarda solo en este navegador.</p>
-      ${estado.ejemplo
-        ? `<div class="item"><div class="alerta">Estás viendo el ejemplo de una persona ficticia. <button class="btn" data-vaciar>Volver a un relevamiento vacío</button></div></div>`
-        : `<p class="sub">¿Primera vez? <button class="btn" data-ejemplo>Ver ejemplo</button> carga las respuestas de una persona ficticia para que veas cómo termina.</p>`}
-      <p class="sub">Estos datos van al pie de cada minuta y ajustan qué preguntas ves (por sexo y edad). Lo que no sepas, dejalo vacío.</p>
-      <label class="campo">Sexo</label>${dchips("sexo", SEXOS)}
-      <label class="campo">Edad</label><input type="text" inputmode="numeric" data-d="edad" value="${esc(d.edad)}" placeholder="Años" style="max-width:120px">
-      <label class="campo">Medicación que tomás hoy</label><input type="text" data-d="medicacion" value="${esc(d.medicacion)}" placeholder="Nada / nombre y dosis">
-      <label class="campo">Actividad física</label>${dchips("actividad", ACTIVIDADES)}
-      <input type="text" data-d="actividadDetalle" value="${esc(d.actividadDetalle)}" placeholder="Detalle (opcional): qué hacés y cuántas veces por semana" style="margin-top:8px">
-      <label class="campo">Alergias a medicamentos</label><input type="text" data-d="alergias" value="${esc(d.alergias)}" placeholder="Ninguna conocida">
-      <label class="campo">Operaciones o enfermedades que tuviste</label><input type="text" data-d="antecedentes" value="${esc(d.antecedentes)}">
-      <label class="campo">Enfermedades en tu familia directa (diabetes, presión, cáncer, corazón)</label><textarea data-d="familia">${esc(d.familia)}</textarea>
-      <label class="campo">¿Algo más que quieras contar? (tratamientos, diagnósticos, cosas que te preocupan)</label><textarea data-d="otros">${esc(d.otros)}</textarea>
+    const hayMas = ["medicacion", "actividad", "actividadDetalle", "alergias", "antecedentes", "familia", "otros"].some(k => String(d[k] ?? "").trim());
+    h = `<section class="hero">
+        <div class="eyebrow">Antes de arrancar</div>
+        <h2>De la cabeza a los pies, en unos 15 minutos</h2>
+        <p>Marcás hace cuánto fue cada control y qué te molesta. Al final te queda la lista de turnos médicos en orden y una minuta por especialista para leer en la consulta.</p>
+        ${estado.ejemplo
+          ? `<div class="alerta">Estás viendo el ejemplo de una persona ficticia.</div><div class="hero-acc"><button class="btn pri" data-vaciar>Empezar el mío</button></div>`
+          : `<div class="hero-acc"><button class="btn pri" data-empezar>Empezar</button><button class="btn" data-ejemplo>Ver ejemplo</button></div>`}
+        <ul class="garantias"><li>Se guarda solo en tu navegador</li><li>Sin cuenta</li><li>No diagnostica</li></ul>
+      </section>
+      <ol class="pasos"><li>Recorrés el cuerpo, una zona por vez.</li>
+        <li>En cada zona marcás el último control y qué te molesta. Si no hay nada, un clic en <b>Nada en esta zona</b>.</li>
+        <li>Al final sale la lista de turnos en orden y las minutas.</li></ol>
+      <section class="perfil"><h3>Tu perfil <span>opcional</span></h3>
+        <p class="sub">Ajusta las preguntas por sexo y edad, y va al pie de cada minuta. Lo que no sepas, dejalo vacío.</p>
+        <label class="campo">Sexo</label>${dchips("sexo", SEXOS)}
+        <label class="campo">Edad</label><input type="text" inputmode="numeric" data-d="edad" value="${esc(d.edad)}" placeholder="Años" style="max-width:120px">
+        <details class="mas"${masAbierto ?? hayMas ? " open" : ""}><summary>Más datos para las minutas <span>medicación, alergias, antecedentes</span></summary>
+          <label class="campo">Medicación que tomás hoy</label><input type="text" data-d="medicacion" value="${esc(d.medicacion)}" placeholder="Nada / nombre y dosis">
+          <label class="campo">Actividad física</label>${dchips("actividad", ACTIVIDADES)}
+          <input type="text" data-d="actividadDetalle" value="${esc(d.actividadDetalle)}" placeholder="Detalle (opcional): qué hacés y cuántas veces por semana" style="margin-top:8px">
+          <label class="campo">Alergias a medicamentos</label><input type="text" data-d="alergias" value="${esc(d.alergias)}" placeholder="Ninguna conocida">
+          <label class="campo">Operaciones o enfermedades que tuviste</label><input type="text" data-d="antecedentes" value="${esc(d.antecedentes)}">
+          <label class="campo">Enfermedades en tu familia directa (diabetes, presión, cáncer, corazón)</label><textarea data-d="familia">${esc(d.familia)}</textarea>
+          <label class="campo">¿Algo más que quieras contar? (tratamientos, diagnósticos, cosas que te preocupan)</label><textarea data-d="otros">${esc(d.otros)}</textarea>
+        </details></section>
       <p class="solo-movil"><button class="enlace" data-vaciar>Borrar todo y empezar de cero</button></p>`;
   } else if (paso.id === "resumen") {
     h = renderResumen();
@@ -219,6 +228,7 @@ addEventListener("keydown", e => {
 $("contenido").addEventListener("click", e => {
   if (e.target.closest("[data-nada]")) return nadaEnZona();
   if (e.target.closest("[data-ejemplo]")) return verEjemplo();
+  if (e.target.closest("[data-empezar]")) return ir(1);
   if (e.target.closest("[data-vaciar]")) return vaciar();
   const dv = e.target.closest("[data-dv]");
   if (dv) {
@@ -250,6 +260,7 @@ $("contenido").addEventListener("input", e => {
   else if (el.dataset.k) { const id = el.closest(".item").dataset.id; (estado.r[id] ||= {})[el.dataset.k] = el.value; }
   guardar();
 });
+$("contenido").addEventListener("toggle", e => { if (e.target.classList.contains("mas")) masAbierto = e.target.open; }, true);
 $("contenido").addEventListener("change", () => listaZonas());
 
 const q = new URLSearchParams(location.search).get("paso");
