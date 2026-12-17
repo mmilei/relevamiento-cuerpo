@@ -260,6 +260,7 @@ ul.chk li::before{content:"";position:absolute;left:2px;top:.28em;width:10px;hei
 p{margin:2px 0}
 .resp{break-inside:avoid}.mi-linea{height:12mm;border-bottom:1px solid #9aa5b1;margin-top:3px;font-size:9pt;color:#5b6775}
 .cierre-hoja{margin-top:12px;font-size:9.5pt;color:#44505e;border-top:1px dashed #9aa5b1;padding-top:8px}
+@media screen and (max-width:230mm){.hoja{width:auto;min-height:0;margin:10px;padding:16px 14px}.paciente dl{grid-template-columns:1fr}}
 @media print{body{background:#fff}.barra{display:none}.hoja{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;break-after:page}.hoja:last-child{break-after:auto}}`;
 
 const fechaLarga = () => new Date().toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
@@ -278,7 +279,7 @@ function verMinutas() {
     <p class="por">${esc(porQue(t))}</p>${datos}${minutaHTML(t, { respuestas: true, imprimir: true })}</section>`).join("");
   const w = window.open("", "_blank");
   if (!w) return false;
-  w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>Minutas ${f}</title><style>${PRINT_CSS}</style>
+  w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minutas ${f}</title><style>${PRINT_CSS}</style>
     <div class="barra"><button onclick="print()">Imprimir o guardar como PDF</button><span>${ts.length} minuta${ts.length === 1 ? "" : "s"}, una por hoja</span></div>${hojas}</html>`);
   w.document.close();
   return true;
