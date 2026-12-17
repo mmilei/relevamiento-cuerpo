@@ -233,9 +233,17 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
   }
 
   // Carga el cuerpo del sexo pedido; si ya había uno, lo reemplaza y libera el anterior.
+  // Cada modelo pesa ~650 KB en base64: se pide solo el del sexo del perfil, como script clásico (anda por file://).
+  function conModelo(sx, listo) {
+    const k = sx === "f" ? "MODEL_B64_F" : "MODEL_B64_M";
+    if (window[k]) return listo(window[k]);
+    document.head.appendChild(Object.assign(document.createElement("script"), { src: `assets/model-${sx}.js`, onload: () => listo(window[k]) }));
+  }
   function cargarCuerpo(sx) {
     const id = ++cargaId; sexoCargado = sx;
-    const b64 = sx === "f" ? window.MODEL_B64_F : window.MODEL_B64_M;
+    conModelo(sx, b64 => { if (id !== cargaId) return; modelar(sx, id, b64); });
+  }
+  function modelar(sx, id, b64) {
     new GLTFLoader().parse(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer, "", gltf => {
       if (id !== cargaId) return;
       gltf.scene.updateMatrixWorld(true);
