@@ -120,7 +120,9 @@ function datosTexto() {
 }
 
 const MAX_NOTO = 6, MAX_PEDIR = 8;
-function minuta(t) {
+// `completo`: sin recorte (la hoja impresa no puede mandar a "ver más en la app"). En pantalla, .md y .json se corta.
+function minuta(t, completo = false) {
+  const maxNoto = completo ? Infinity : MAX_NOTO, maxPedir = completo ? Infinity : MAX_PEDIR;
   const sint = t.hs.filter(h => h.tipo === "sintoma").sort((a, b) => b.peso - a.peso);
   const noto = sint.map(h => {
     const det = [INT[h.a.int || 1], h.a.desde?.trim() && `desde ${h.a.desde.trim()}`].filter(Boolean).join(", ");
@@ -136,9 +138,9 @@ function minuta(t) {
   else if (estado.datos?.medicacion?.trim()) llevar.push("lista de la medicación");
   return {
     esp: t.esp, nombre: nombreEsp(t.esp), vengo: motivo(t), porQue: porQue(t),
-    noto: noto.slice(0, MAX_NOTO), notoMas: Math.max(0, noto.length - MAX_NOTO),
+    noto: noto.slice(0, maxNoto), notoMas: Math.max(0, noto.length - maxNoto),
     controles: t.hs.filter(h => h.tipo === "control").map(h => h.txt),
-    pedir: pedir.slice(0, MAX_PEDIR), pedirMas: Math.max(0, pedir.length - MAX_PEDIR),
+    pedir: pedir.slice(0, maxPedir), pedirMas: Math.max(0, pedir.length - maxPedir),
     contexto: [...datosTexto(), ...t.hs.filter(h => h.tipo === "contexto").map(h => `Hábitos: ${h.txt}`)],
     llevar,
   };
@@ -218,7 +220,7 @@ function importar(d) {
 const lis = (xs, cls = "") => `<ul${cls ? ` class="${cls}"` : ""}>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 // imprimir: hoja A4 (preguntas con casilla para tildar, datos de la persona van aparte en el encabezado).
 function minutaHTML(t, { respuestas = false, imprimir = false } = {}) {
-  const m = minuta(t);
+  const m = minuta(t, imprimir);
   const contexto = imprimir ? m.contexto.slice(datosTexto().length) : m.contexto;
   let h = `<p class="mi-vengo">${esc(m.vengo)}</p>`;
   if (m.noto.length) h += `<h4>Lo que noto</h4>${lis(m.noto)}${m.notoMas ? `<p class="mi-mas">y ${m.notoMas} más en la app</p>` : ""}`;
