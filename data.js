@@ -1,8 +1,6 @@
 // Contenido del relevamiento: especialistas y zonas de cabeza a pies.
-// Cada zona tiene `match(p)` sobre el modelo normalizado:
-//   p.h  = altura 0 (pies) a 1 (coronilla)
-//   p.lx = distancia lateral al eje del cuerpo, en fracción de la altura
-//   p.front = true si el punto está en la mitad de adelante
+// Dueño: contenido médico. La geometría de cada zona (qué parte del cuerpo se
+// resalta y desde dónde mira la cámara) vive en escena.js, en ZONA_GEO.
 // Tipos de ítem:
 //   control: "¿hace cuánto?" → atrasado si supera `cada` (meses)
 //   sintoma: sí/no + intensidad + desde cuándo + nota
@@ -37,7 +35,6 @@ window.RANGOS = RANGOS;
 window.ZONAS = [
   {
     id: "general", nombre: "Chequeo general", sub: "Lo que no es de una zona: análisis, presión, vacunas, hábitos",
-    vista: { giro: 0, h: 0.5, zoom: 1 }, match: () => true, tenue: true,
     items: [
       { id: "clinico", tipo: "control", label: "Último control con un clínico", esp: "clinico", cada: 12,
         preguntar: "Control general completo después de más de 2 años sin médico." },
@@ -63,7 +60,6 @@ window.ZONAS = [
   },
   {
     id: "cabeza", nombre: "Cabeza", sub: "Dolores, mareos, sueño, pelo",
-    vista: { giro: 0.35, h: 0.92, zoom: 4.2 }, match: p => p.h > 0.865,
     items: [
       { id: "cefalea", tipo: "sintoma", label: "Dolores de cabeza frecuentes", esp: "clinico",
         preguntar: "Dolores de cabeza: frecuencia y si hace falta ver a un neurólogo." },
@@ -79,7 +75,6 @@ window.ZONAS = [
   },
   {
     id: "mente", nombre: "Mente", sub: "TDAH, ánimo, ansiedad",
-    vista: { giro: 0, h: 0.93, zoom: 4.2 }, match: p => p.h > 0.865,
     items: [
       { id: "tdah", tipo: "control", label: "Última consulta con psiquiatra por el TDAH", esp: "psiq", cada: 12,
         preguntar: "Retomar el seguimiento del TDAH." },
@@ -93,7 +88,6 @@ window.ZONAS = [
   },
   {
     id: "ojos", nombre: "Ojos", sub: "Graduación, pantallas, sequedad",
-    vista: { giro: 0, h: 0.935, zoom: 5 }, match: p => p.front && p.h > 0.92 && p.h < 0.96 && p.lx < 0.045,
     items: [
       { id: "oculista", tipo: "control", label: "Último control con el oculista", esp: "oftalmo", cada: 24,
         preguntar: "Control completo: graduación, presión ocular y fondo de ojo." },
@@ -107,7 +101,6 @@ window.ZONAS = [
   },
   {
     id: "oidos", nombre: "Oídos", sub: "Audición, zumbidos",
-    vista: { giro: 1.5708, h: 0.93, zoom: 5 }, match: p => p.h > 0.9 && p.h < 0.955 && p.lx > 0.03 && p.lx < 0.07,
     items: [
       { id: "audicion", tipo: "sintoma", label: "Escuchás menos que antes o pedís que te repitan", esp: "orl",
         preguntar: "Pérdida de audición: ¿audiometría?" },
@@ -119,7 +112,6 @@ window.ZONAS = [
   },
   {
     id: "nariz", nombre: "Nariz y garganta", sub: "Respirar, alergias, garganta",
-    vista: { giro: 0.6, h: 0.9, zoom: 6 }, match: p => p.front && p.h > 0.84 && p.h < 0.935 && p.lx < 0.03,
     items: [
       { id: "congestion", tipo: "sintoma", label: "Nariz tapada seguido o respirás por la boca", esp: "orl",
         preguntar: "Congestión nasal frecuente: ¿tabique, alergia?" },
@@ -131,7 +123,6 @@ window.ZONAS = [
   },
   {
     id: "boca", nombre: "Boca y dientes", sub: "Odontólogo, encías, mandíbula",
-    vista: { giro: 0, h: 0.9, zoom: 5 }, match: p => p.front && p.h > 0.885 && p.h < 0.918 && p.lx < 0.035,
     items: [
       { id: "odonto", tipo: "control", label: "Último control y limpieza con el odontólogo", esp: "odonto", cada: 12,
         preguntar: "Control y limpieza." },
@@ -147,7 +138,6 @@ window.ZONAS = [
   },
   {
     id: "cuello", nombre: "Cuello", sub: "Contracturas, tiroides",
-    vista: { giro: 0.4, h: 0.85, zoom: 5 }, match: p => p.h > 0.815 && p.h < 0.875 && p.lx < 0.055,
     items: [
       { id: "cervical", tipo: "sintoma", label: "Dolor o contractura en el cuello", esp: "trauma",
         preguntar: "Dolor cervical / contracturas (muchas horas en la compu)." },
@@ -157,7 +147,6 @@ window.ZONAS = [
   },
   {
     id: "brazos", nombre: "Hombros, brazos y manos", sub: "Articulaciones, muñecas, uñas",
-    vista: { giro: 0.5, h: 0.68, zoom: 2.2 }, match: p => p.lx > 0.095 && p.h > 0.42 && p.h < 0.84,
     items: [
       { id: "hombro", tipo: "sintoma", label: "Dolor de hombro", esp: "trauma", preguntar: "Dolor de hombro." },
       { id: "codo", tipo: "sintoma", label: "Dolor de codo", esp: "trauma", preguntar: "Dolor de codo." },
@@ -171,7 +160,6 @@ window.ZONAS = [
   },
   {
     id: "pecho", nombre: "Pecho y corazón", sub: "Dolor, palpitaciones, aire",
-    vista: { giro: 0, h: 0.74, zoom: 2.6 }, match: p => p.front && p.h > 0.66 && p.h < 0.83 && p.lx < 0.1,
     items: [
       { id: "dolor_pecho", tipo: "sintoma", label: "Dolor u opresión en el pecho", esp: "cardio", alerta: true,
         preguntar: "Dolor u opresión en el pecho." },
@@ -187,7 +175,6 @@ window.ZONAS = [
   },
   {
     id: "espalda", nombre: "Espalda", sub: "Lumbar, dorsal, postura",
-    vista: { giro: Math.PI, h: 0.68, zoom: 2.2 }, match: p => !p.front && p.h > 0.5 && p.h < 0.84 && p.lx < 0.1,
     items: [
       { id: "lumbar", tipo: "sintoma", label: "Dolor en la parte baja de la espalda (lumbar)", esp: "trauma",
         preguntar: "Dolor lumbar." },
@@ -201,7 +188,6 @@ window.ZONAS = [
   },
   {
     id: "abdomen", nombre: "Panza y digestión", sub: "Acidez, tránsito, hígado",
-    vista: { giro: 0, h: 0.6, zoom: 2.6 }, match: p => p.front && p.h > 0.53 && p.h < 0.67 && p.lx < 0.1,
     items: [
       { id: "acidez", tipo: "sintoma", label: "Acidez o reflujo", esp: "clinico",
         preguntar: "Acidez / reflujo (mucho mate y café)." },
@@ -215,7 +201,6 @@ window.ZONAS = [
   },
   {
     id: "genital", nombre: "Zona genital y urinaria", sub: "Urólogo, autoexamen",
-    vista: { giro: 0, h: 0.5, zoom: 3.2 }, match: p => p.front && p.h > 0.45 && p.h < 0.535 && p.lx < 0.06,
     items: [
       { id: "autoexamen", tipo: "pregunta", label: "¿Sabés hacerte el autoexamen de testículos?", esp: "uro", invertida: true,
         help: "Entre los 15 y 35 años es el control que más importa en esta zona. Si contestás que no, queda para que te lo enseñen.",
@@ -228,7 +213,6 @@ window.ZONAS = [
   },
   {
     id: "piernas", nombre: "Caderas, piernas y rodillas", sub: "Articulaciones, circulación",
-    vista: { giro: 0.4, h: 0.3, zoom: 1.8 }, match: p => p.h > 0.07 && p.h < 0.5 && p.lx < 0.095,
     items: [
       { id: "cadera", tipo: "sintoma", label: "Dolor de cadera", esp: "trauma", preguntar: "Dolor de cadera." },
       { id: "rodilla", tipo: "sintoma", label: "Dolor de rodilla", esp: "trauma", preguntar: "Dolor de rodilla." },
@@ -239,7 +223,6 @@ window.ZONAS = [
   },
   {
     id: "pies", nombre: "Pies", sub: "Uñas, hongos, pisada",
-    vista: { giro: 0.5, h: 0.06, zoom: 3.5 }, match: p => p.h < 0.075,
     items: [
       { id: "dolor_pie", tipo: "sintoma", label: "Dolor de pie, talón o tobillo", esp: "trauma",
         preguntar: "Dolor de pie / talón / tobillo: ¿estudio de pisada?" },
@@ -249,7 +232,6 @@ window.ZONAS = [
   },
   {
     id: "piel", nombre: "Piel de todo el cuerpo", sub: "Lunares, manchas, acné",
-    vista: { giro: 0, h: 0.5, zoom: 1 }, match: () => true,
     items: [
       { id: "dermato", tipo: "control", label: "Último control con el dermatólogo", esp: "dermato", cada: 24,
         preguntar: "Control general de piel." },
