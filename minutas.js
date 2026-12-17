@@ -109,7 +109,7 @@ function datosPares() {
 const datosTexto = () => datosPares().map(([, k, v]) => `${k}: ${v}`);
 
 const MAX_NOTO = 6, MAX_PEDIR = 8;
-// `completo`: sin recorte (la hoja impresa no puede mandar a "ver más en la app"). En pantalla, .md y .json se corta.
+// `completo`: sin recorte. Hoja impresa, .md y .json van completos (papel y agentes no pueden "ver más en la app"); solo la pantalla corta.
 function minuta(t, completo = false) {
   const maxNoto = completo ? Infinity : MAX_NOTO, maxPedir = completo ? Infinity : MAX_PEDIR;
   const sint = t.hs.filter(h => h.tipo === "sintoma").sort((a, b) => b.peso - a.peso);
@@ -139,7 +139,7 @@ function minuta(t, completo = false) {
 function hoy() { return new Date().toLocaleDateString("sv-SE"); }
 
 function minutaMd(t, i, f) {
-  const m = minuta(t), L = [];
+  const m = minuta(t, true), L = [];
   L.push(`### ${i + 1}. ${m.nombre}`, "", tr("mdMinutaIntro", f), "", `**${m.vengo}**`, "");
   if (m.noto.length) L.push(`**${tr("mdNoto")}:**`, ...m.noto.map(x => `- ${x}`), ...(m.notoMas ? [`- (${tr("mdMas", m.notoMas)})`] : []), "");
   if (m.controles.length) L.push(`**${tr("mdControles")}:**`, ...m.controles.map(x => `- ${x}`), "");
@@ -180,7 +180,7 @@ function exportar() {
   return {
     formato: FORMATO, version: VERSION, fecha: f, idioma: LANG,
     perfil: Object.fromEntries(Object.entries(estado.datos).filter(([, v]) => String(v ?? "").trim())),
-    turnos: turnos().map((t, i) => { const m = minuta(t); return {
+    turnos: turnos().map((t, i) => { const m = minuta(t, true); return {
       orden: i + 1, especialista: nombreEsp(t.esp), id: t.esp, prioridad: t.prio, alerta: t.alerta, porQue: porQue(t),
       minuta: { vengo: m.vengo, noto: m.noto, controlesAtrasados: m.controles, preguntar: m.pedir, contexto: m.contexto, llevar: m.llevar } }; }),
     hallazgos: hallazgos().map(h => ({

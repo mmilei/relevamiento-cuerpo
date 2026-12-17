@@ -1,6 +1,6 @@
 # Relevamiento del cuerpo
 
-A single-page tool to survey your own body from head to toe after years without seeing a doctor. For each zone you say when you last had a checkup and what bothers you; at the end you get a prioritized list of medical appointments and one short brief per specialist, written to be read aloud in the consultation.
+A single-page tool to survey your own body from head to toe after years without seeing a doctor. For each body area you say when you last had a checkup and what bothers you; at the end you get a prioritized list of medical appointments and one short brief per specialist, written to be read aloud in the consultation.
 
 ![Summary screen with the ordered appointments](docs/captura.png)
 
@@ -11,7 +11,7 @@ It is a planning aid, not a diagnostic tool. The whole app, including the briefs
 Open `index.html` by double click (it runs from `file://`; no server, no build, no install). An internet connection is needed once per load because the 3D viewer, three.js, is fetched from a CDN.
 
 1. **Before you start** (Antes de arrancar): sex, age, medication, physical activity, allergies, history, family history and anything else you want to add. These adjust which questions you see. The **View example** (Ver ejemplo) button loads a fictional person so you can see the result without filling anything in.
-2. One step per zone, head to toe. Click on the model to jump to a zone. **Nothing in this area** (Nada en esta zona) answers "no" to whatever is left.
+2. One step per body area, head to toe. Click on the model to jump to an area. **Nothing in this area** (Nada en esta zona) answers "no" to whatever is left.
 3. **Follow-up questions** (Preguntas extra): when some answers look related (for example snoring plus tiredness), a few follow-up questions appear.
 4. **Appointments and briefs** (Turnos y minutas): appointments in order, with the reason for each position, and a brief per specialist that can be printed, copied or downloaded.
 
@@ -52,7 +52,7 @@ To check a change visually without opening a browser: `bash tools/captura.sh <da
 
 ## License
 
-MIT is the intended license; the `LICENSE` file has not been added yet.
+Code under the MIT license (see `LICENSE`). The 3D bodies are the MakeHuman community base mesh, CC0 1.0.
 
 ## Medical disclaimer
 
