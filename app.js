@@ -55,6 +55,7 @@ const pendientes = () => PASOS.map((p, i) => ({ p, i })).filter(({ p }) => {
 function listaZonas() {
   const hs = hallazgos();
   const datosOk = Object.values(estado.datos).some(v => String(v ?? "").trim());
+  const marcas = [];
   $("lista").innerHTML = PASOS.map((p, i) => {
     const z = p.items ? p : null;
     const pr = progresoPaso(p);
@@ -62,13 +63,18 @@ function listaZonas() {
     const parcial = pr && !pr.completa && pr.parcial;
     const cls = [i === estado.paso && "activa", hecho && "completa", parcial && "parcial",
       z && hs.some(h => itemsVisibles(z).includes(h.it) || h.txt?.startsWith(z.nombre + ":")) && "hallazgo"].filter(Boolean).join(" ");
-    return `<button class="${cls}" data-i="${i}"><span class="dot"></span><span class="nm">${esc(p.nombre)}</span>${pr && pr.n ? `<span class="cnt">${pr.n}/${pr.t}</span>` : ""}</button>`;
+    const est = cls.includes("hallazgo") ? "con hallazgos" : hecho ? "completa" : parcial ? "en curso" : "sin tocar";
+    marcas.push((cls.includes("hallazgo") ? "! " : hecho ? "✓ " : parcial ? "◐ " : "○ ") + p.nombre + (pr && pr.n ? `  (${pr.n}/${pr.t})` : ""));
+    return `<button class="${cls}" data-i="${i}" aria-label="${esc(p.nombre)}: ${est}"${i === estado.paso ? ' aria-current="step"' : ""}><span class="dot" aria-hidden="true"></span><span class="nm">${esc(p.nombre)}</span>${pr && pr.n ? `<span class="cnt">${pr.n}/${pr.t}</span>` : ""}</button>`;
   }).join("");
+  $("zsel").innerHTML = marcas.map((m, i) => `<option value="${i}"${i === estado.paso ? " selected" : ""}>${esc(m)}</option>`).join("");
   const zv = zonasVisibles(), hechas = zv.filter(z => progresoZona(z).completa).length;
-  $("barra").style.width = Math.round(100 * hechas / zv.length) + "%";
-  $("avance-txt").textContent = `${hechas} de ${zv.length} zonas completas`;
+  const pct = Math.round(100 * hechas / zv.length) + "%";
+  $("barra").style.width = pct; $("barra2").style.width = pct;
+  $("avance-txt").textContent = $("avance2").textContent = `${hechas} de ${zv.length} zonas completas`;
   const pe = pendientes();
   $("pend").textContent = pe.length ? `Ir a lo pendiente (${pe.length})` : "Todo respondido → ver resumen";
+  $("pend2").textContent = pe.length ? `Pendientes ${pe.length}` : "Resumen →";
 }
 $("lista").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ir(+b.dataset.i); });
 
@@ -76,7 +82,8 @@ function irAPendiente() {
   const pe = pendientes();
   ir(pe.length ? (pe.find(x => x.i > estado.paso) || pe[0]).i : PASOS.length - 1);
 }
-$("pend").onclick = irAPendiente;
+$("pend").onclick = $("pend2").onclick = irAPendiente;
+$("zsel").onchange = e => ir(+e.target.value);
 function vaciar() {
   if (!confirm(estado.ejemplo ? "¿Salir del ejemplo y empezar con un relevamiento vacío?"
     : "¿Borrar todas tus respuestas y empezar de cero? Esto no se puede deshacer.")) return;
@@ -171,7 +178,8 @@ function render() {
       <label class="campo">Alergias a medicamentos</label><input type="text" data-d="alergias" value="${esc(d.alergias)}" placeholder="Ninguna conocida">
       <label class="campo">Operaciones o enfermedades que tuviste</label><input type="text" data-d="antecedentes" value="${esc(d.antecedentes)}">
       <label class="campo">Enfermedades en tu familia directa (diabetes, presión, cáncer, corazón)</label><textarea data-d="familia">${esc(d.familia)}</textarea>
-      <label class="campo">¿Algo más que quieras contar? (tratamientos, diagnósticos, cosas que te preocupan)</label><textarea data-d="otros">${esc(d.otros)}</textarea>`;
+      <label class="campo">¿Algo más que quieras contar? (tratamientos, diagnósticos, cosas que te preocupan)</label><textarea data-d="otros">${esc(d.otros)}</textarea>
+      <p class="solo-movil"><button class="enlace" data-vaciar>Borrar todo y empezar de cero</button></p>`;
   } else if (paso.id === "resumen") {
     h = renderResumen();
   } else if (paso.id === "extra") {
@@ -216,7 +224,10 @@ $("contenido").addEventListener("click", e => {
   if (dv) {
     const k = dv.parentElement.dataset.d, v = dv.dataset.dv;
     estado.datos[k] = estado.datos[k] === v ? "" : v;
-    armarPasos(); guardar(); render(); return;
+    armarPasos(); guardar(); render();
+    const nd = document.querySelector(`.chips[data-d="${k}"] button[data-dv="${CSS.escape(v)}"]`);
+    if (nd) { nd.focus({ preventScroll: true }); if (estado.datos[k]) nd.classList.add("pop"); }
+    return;
   }
   const b = e.target.closest(".chips button");
   if (b) {
@@ -224,7 +235,11 @@ $("contenido").addEventListener("click", e => {
     const a = estado.r[item] ||= {};
     const v = JSON.parse(b.dataset.v);
     a[k] = a[k] === v ? undefined : v;   // segundo clic desmarca
-    guardar(); render(); return;
+    guardar(); render();
+    // render() rearma todo: devolvemos el foco al chip tocado (teclado) y lo animamos si quedó elegido.
+    const nuevo = document.querySelector(`.item[data-id="${item}"] .chips[data-k="${k}"] button[data-v="${CSS.escape(b.dataset.v)}"]`);
+    if (nuevo) { nuevo.focus({ preventScroll: true }); if (a[k] !== undefined) nuevo.classList.add("pop"); }
+    return;
   }
   manejarClickResumen(e);
 });

@@ -263,31 +263,37 @@ async function copiar(texto) {
 }
 const aviso = txt => { const o = $("ok"); if (o) o.textContent = txt; };
 
+const PRIO_TXT = { pronto: "No esperar", alta: "Alta", media: "Media", baja: "Baja" };
 function renderResumen() {
-  const ts = turnos(), alertas = hallazgos().filter(h => h.alerta);
-  let h = `<h2>Turnos a sacar</h2><p class="sub">En este orden. Abrí cada uno para ver su minuta.</p>
-    <details class="orden"><summary>Por qué este orden</summary><ol>
+  const ts = turnos(), alertas = hallazgos().filter(h => h.alerta), nh = hallazgos().filter(h => h.tipo !== "contexto").length;
+  let h = `<section class="cierre"><h2>Turnos y minutas</h2>
+    <p class="sub">${ts.length ? "Esta es tu lista, en orden. Abrí cada turno para ver su minuta." : "Con lo que marcaste no hay turnos para sacar."}</p>
+    <div class="cifras"><div><b>${ts.length}</b><span>turno${ts.length === 1 ? "" : "s"}</span></div>
+      <div><b>${nh}</b><span>hallazgo${nh === 1 ? "" : "s"}</span></div>
+      ${alertas.length ? `<div class="al"><b>${alertas.length}</b><span>señal${alertas.length === 1 ? "" : "es"} de alerta</span></div>` : ""}</div>
+    <button class="btn pri" id="ver-min">Ver / imprimir minutas</button></section>`;
+  if (alertas.length) h += `<div class="alerta" style="margin:0 0 16px">⚠ Marcaste ${alertas.map(a => esc(nombreSint(a.it).toLowerCase())).join("; ")}. Eso no espera al orden de la lista: consultá pronto.</div>`;
+  h += `<details class="orden"><summary>Por qué este orden</summary><ol>
       <li>Clínico primero: pide los análisis y deriva al resto.</li>
       <li>Señales de alerta (no esperan).</li>
       <li>Después, lo más fuerte: molestias fuertes y controles de más de 2 años o nunca hechos.</li>
       <li>Al final, molestias leves y controles apenas vencidos.</li></ol></details>`;
-  if (alertas.length) h += `<div class="item"><div class="alerta">⚠ Marcaste ${alertas.map(a => esc(nombreSint(a.it).toLowerCase())).join("; ")}. Eso no espera al orden de la lista: consultá pronto.</div></div>`;
-  h += ts.map((t, i) => `<details class="turno"><summary><span class="num">${i + 1}</span><span class="esp">${esc(nombreEsp(t.esp))}</span>
-    <span class="prio ${t.prio}">${t.prio}</span><span class="nota">${esc(porQue(t))}</span></summary>
+  h += ts.map((t, i) => `<details class="turno ${t.prio}"><summary><span class="num">${i + 1}</span><span class="esp">${esc(nombreEsp(t.esp))}</span>
+    <span class="prio">${PRIO_TXT[t.prio] || t.prio}</span><span class="nota">${esc(porQue(t))}</span></summary>
     <div class="mi">${minutaHTML(t)}</div>
     <button class="btn" data-copiar="${esc(t.esp)}">Copiar esta minuta</button></details>`).join("");
-  h += `<div class="acciones">
-    <button class="btn pri" id="ver-min">Ver / imprimir minutas</button>
-    <button class="btn" id="cp-prompt">Copiar prompt para tu agente</button>
+  h += `<div class="grupo"><h3>Guardar</h3><div class="acciones">
     <button class="btn" id="dl-md">Descargar .md</button>
     <button class="btn" id="cp-md">Copiar .md</button>
     <button class="btn" id="dl-json">Descargar .json</button>
-    <button class="btn" id="up-json">Cargar .json</button></div>
-    <div class="ok" id="ok"></div>
+    <button class="btn" id="up-json">Cargar .json</button></div></div>
+    <div class="grupo"><h3>Con tu agente</h3><div class="acciones"><button class="btn" id="cp-prompt">Copiar prompt para tu agente</button></div></div>
+    <div class="ok" id="ok" role="status"></div>
     <p class="aviso">Sirve para ordenarte y llegar con todo dicho; no reemplaza lo que decida el médico.
     El .json guarda tus respuestas y se puede volver a cargar. El prompt para tu agente incluye todas tus respuestas:
     pegalo solo en un asistente en el que confíes. Un agente puede conectar cosas que acá no, por ejemplo una medicación
-    con un especialista; revisá lo que proponga con tu médico.</p>`;
+    con un especialista; revisá lo que proponga con tu médico.</p>
+    <p class="solo-movil"><button class="enlace" data-vaciar>Borrar todo y empezar de cero</button></p>`;
   return h;
 }
 
