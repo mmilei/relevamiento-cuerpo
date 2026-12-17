@@ -224,7 +224,7 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
       const hit = rr.intersectObject(cuerpo)[0]; if (!hit) continue;
       const m = new THREE.Group();
       const nucleo = new THREE.Mesh(new THREE.CircleGeometry(0.011, 20), new THREE.MeshBasicMaterial({ color: 0x9fd0ff }));
-      const halo = new THREE.Mesh(new THREE.RingGeometry(0.016, 0.022, 28), new THREE.MeshBasicMaterial({ color: 0x6fb6ff, transparent: true, opacity: 0.55 }));
+      const halo = new THREE.Mesh(new THREE.RingGeometry(0.0155, 0.019, 28), new THREE.MeshBasicMaterial({ color: 0x6fb6ff, transparent: true, opacity: 0.55 }));
       m.add(nucleo, halo);
       m.position.copy(hit.point).addScaledVector(rr.ray.direction, -0.012);
       m.visible = false; m.userData.id = id;
@@ -252,7 +252,7 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
       for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.1 * ALTO && P.getY(i) > 0.65 * ALTO && P.getY(i) < 0.75 * ALTO) { z0 = Math.min(z0, P.getZ(i)); z1 = Math.max(z1, P.getZ(i)); }
       geo.translate(0, 0, -(z0 + z1) / 2);
       geo.computeVertexNormals();
-      const contorno = new THREE.EdgesGeometry(geo, 30), cara = aristasCara(geo);
+      const contorno = new THREE.EdgesGeometry(geo, 75), cara = aristasCara(geo);
       if (cuerpo) {
         for (const o of [cuerpo, bordes, caraLineas]) o.geometry.dispose();
         cuerpo.geometry = geo; bordes.geometry = contorno; caraLineas.geometry = cara;
@@ -274,6 +274,7 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
   const dTarget = new THREE.Vector3(0, 0.9, 0);
   const sph = new THREE.Spherical(), off = new THREE.Vector3(), dSph = new THREE.Spherical();
   const tw = { t0: 0, dur: 1, t: new THREE.Vector3(), dT: new THREE.Vector3(), r: 0, dr: 0, phi: 0, dphi: 0, th: 0, dth: 0 };
+  let margen = 0; // px arriba reservados para .titulo-zona
   let volando = false, ultimaAccion = 0, vistaEntera = true, vistaActual = null;
   const tocado = () => { ultimaAccion = performance.now(); };
   const mirarDestino = (target, pos) => {
@@ -290,7 +291,8 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
   // Distancia para que entren `alto` x `ancho` metros en el contenedor actual (apaisado, bajito o vertical).
   function distanciaPara(v) {
     const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-    return Math.min(controls.maxDistance, Math.max(controls.minDistance, Math.max(v.alto / (2 * tv), v.ancho / (2 * tv * camera.aspect)) + 0.12));
+    const util = Math.max(0.5, 1 - margen / Math.max(1, alto)); // fracción del alto sin el título
+    return Math.min(controls.maxDistance, Math.max(controls.minDistance, Math.max(v.alto / util / (2 * tv), v.ancho / (2 * tv * camera.aspect)) + 0.12));
   }
   function encuadrar(v, instantaneo) {
     const ty = v.h * ALTO, dist = distanciaPara(v);
@@ -344,9 +346,9 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
     let hs = []; try { hs = hallazgos(); } catch (e) { return; }
     const con = ZONAS.filter(z => hs.some(h => h.it && z.items.includes(h.it)) || estado.notas?.[z.id]?.trim()).map(z => z.id);
     const resumen = PASOS[estado.paso]?.id === "resumen"; // ahí el color de la zona ya dice dónde hay hallazgos
-    const firma = con.join() + resumen;
+    const firma = con.join() + resumen + PASOS[estado.paso]?.id;
     if (firma === firmaHall) return; firmaHall = firma;
-    for (const [id, m] of Object.entries(puntosHall)) m.visible = !resumen && con.includes(id);
+    for (const [id, m] of Object.entries(puntosHall)) m.visible = !resumen && con.includes(id) && id !== PASOS[estado.paso]?.id;
   }
 
   // ---------- Hover y clic ----------
@@ -405,7 +407,10 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
     if (w === ancho && h === alto) return;
     const primera = !ancho; ancho = w; alto = h;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    const tz = cont.querySelector(".titulo-zona");
+    margen = Math.min(h * 0.4, tz ? tz.offsetTop + tz.offsetHeight + 10 : 0);
+    camera.setViewOffset(w, h, 0, -margen / 2, w, h); // el cuerpo queda centrado debajo del título
     if (vistaActual && !primera) encuadrar(vistaActual, false);
   }
   new ResizeObserver(resize).observe(cont); resize();
@@ -425,7 +430,13 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
     controls.autoRotate = !quieto.matches && !volando && vistaEntera && performance.now() - ultimaAccion > 10000;
     const frente = Math.abs(Math.atan2(camera.position.x, camera.position.z)) > Math.PI / 2;
     if (frente !== viendoFrente) { viendoFrente = frente; btn.textContent = frente ? "Ver espalda" : "Ver de frente"; }
-    for (const m of Object.values(puntosHall)) if (m.visible) { m.quaternion.copy(camera.quaternion); m.children[1].scale.setScalar(1 + 0.12 * Math.sin(t * 3)); }
+    // marcadores de tamaño fijo en pantalla (~14 px) a cualquier zoom,
+    const pxMundo = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.max(1, alto);
+    for (const [id, m] of Object.entries(puntosHall)) if (m.visible) {
+      m.quaternion.copy(camera.quaternion);
+      m.scale.setScalar(m.position.distanceTo(camera.position) * pxMundo * 3.5 / 0.011);
+      m.children[1].scale.setScalar(1 + 0.12 * Math.sin(t * 3));
+    }
     if (sexoPerfil() !== sexoCargado) cargarCuerpo(sexoPerfil());
     actualizarHallazgos(t);
     controls.update(); renderer.render(scene, camera);
