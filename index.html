@@ -19,28 +19,31 @@
 </head>
 <body>
   <header id="topbar">
-    <select id="zsel" aria-label="Ir a una zona"></select>
-    <button id="pend2" class="btn" aria-label="Ir a lo pendiente"></button>
+    <select id="zsel" data-i18n-aria="ariaZona" aria-label="Ir a una zona"></select>
+    <button id="pend2" class="btn" data-i18n-aria="ariaPend" aria-label="Ir a lo pendiente"></button>
     <div id="avance2"></div>
     <div class="barra"><i id="barra2"></i></div>
+    <div class="lang" role="group" data-i18n-aria="idioma" aria-label="Idioma"><button type="button" data-lang="es" aria-pressed="true" lang="es" title="Español">ES</button><button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button></div>
   </header>
   <nav id="zonas">
-    <h1>Relevamiento</h1>
+    <div class="cab-nav"><h1 data-i18n="marca">Relevamiento</h1><div class="lang" role="group" data-i18n-aria="idioma" aria-label="Idioma"><button type="button" data-lang="es" aria-pressed="true" lang="es" title="Español">ES</button><button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button></div></div>
     <div id="avance"><div class="barra"><i id="barra"></i></div><div class="txt" id="avance-txt"></div></div>
     <div id="lista"></div>
-    <div id="pie"><button id="pend" class="btn"></button><button id="reset" class="enlace">Borrar todo y empezar de cero</button></div>
+    <div id="pie"><button id="pend" class="btn"></button><button id="reset" class="enlace" data-i18n="reiniciar">Borrar todo y empezar de cero</button></div>
   </nav>
   <main id="escena">
     <div class="titulo-zona"><div class="n" id="tz-n"></div><div class="t" id="tz-t"></div></div>
-    <div class="ayuda">Arrastrá para girar · rueda para acercar · clic en el cuerpo para ir a esa zona</div>
+    <div class="ayuda" data-i18n="ayuda3d">Arrastrá para girar · rueda para acercar · clic en el cuerpo para ir a esa zona</div>
   </main>
   <section id="panel">
     <div id="contenido"></div>
-    <div id="nav"><button id="ant">← Anterior</button><span class="prog" id="prog"></span><span class="atajos" id="atajos">← → moverte</span><button class="sig" id="sig">Siguiente →</button></div>
+    <div id="nav"><button id="ant" data-i18n="anterior">← Anterior</button><span class="prog" id="prog"></span><span class="atajos" id="atajos" data-i18n="atajos">← → moverte</span><button class="sig" id="sig">Siguiente →</button></div>
   </section>
 
 <!-- Cuerpo 3D: MakeHuman community base mesh hm08, CC0 1.0 (github.com/makehumancommunity/makehuman). assets/model-m.js y model-f.js se cargan bajo demanda desde escena.js. -->
 <script src="data.js"></script>
+<script src="data.en.js"></script>
+<script src="i18n.js"></script>
 <script src="ejemplo.js"></script>
 <script src="prompt-agente.js"></script>
 <script src="escena.js"></script>

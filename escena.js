@@ -1,6 +1,7 @@
 // Dueño: 3D. Escena three.js: cuerpo, resaltado de zonas, cámara, clic y hover en el cuerpo.
 // Contrato con el resto:
-//   - lee los globales `estado`, `PASOS`, `ZONAS` (app.js / data.js) y llama a `ir(i)` al hacer clic en una zona.
+//   - lee los globales `estado`, `PASOS`, `ZONAS` (app.js / data.js) y llama a `ir(i)` al hacer clic en una zona;
+//     usa `tr` y `onLang` (i18n.js) para el rótulo frente/espalda. Los nombres de zona ya vienen traducidos en `ZONAS`.
 //   - lee (con typeof) `hallazgos()` de minutas.js para marcar con un punto azul las zonas con hallazgos.
 //   - expone `pintarZona(instantaneo)`: resalta la zona del paso actual y mueve la cámara.
 //   - index.html carga three.js como módulo y llama a `iniciarEscena({ THREE, GLTFLoader, OrbitControls })`.
@@ -407,6 +408,8 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
     mirarDestino(t, t.clone().add(p)); tocado();
   };
   let viendoFrente = null;
+  const rotular = () => { btn.textContent = tr(viendoFrente ? "verEspalda" : "verFrente"); };
+  onLang(() => { rotular(); hoverId = null; });
 
   // El canvas sigue el tamaño real de #escena (el layout cambia en celular), no el de la ventana.
   let ancho = 0, alto = 0;
@@ -437,7 +440,7 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
     // Giro lento solo en vistas del cuerpo entero, sin movimiento reducido y con la mano afuera
     controls.autoRotate = !quieto.matches && !volando && vistaEntera && performance.now() - ultimaAccion > 10000;
     const frente = Math.abs(Math.atan2(camera.position.x, camera.position.z)) > Math.PI / 2;
-    if (frente !== viendoFrente) { viendoFrente = frente; btn.textContent = frente ? "Ver espalda" : "Ver de frente"; }
+    if (frente !== viendoFrente) { viendoFrente = frente; rotular(); }
     // marcadores de tamaño fijo en pantalla (~14 px) a cualquier zoom,
     const pxMundo = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.max(1, alto);
     for (const [id, m] of Object.entries(puntosHall)) if (m.visible) {

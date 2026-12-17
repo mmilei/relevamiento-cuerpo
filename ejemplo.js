@@ -37,3 +37,28 @@ window.EJEMPLO = {
   },
   notas: { cuello: "A veces se me duermen las manos al despertar." },
 };
+
+// English text of the same fictional person. Only the free-text fields differ; answers (v, si, int) are shared.
+// app.js swaps these strings when the language changes (traducirTextos).
+window.EJEMPLO_EN = {
+  datos: {
+    medicacion: "Oral contraceptive; omeprazole now and then",
+    actividad: "I walk or move a little", actividadDetalle: "30-minute walks, 2 or 3 times a week",
+    alergias: "None known", antecedentes: "Appendectomy at age 20", familia: "Father with high blood pressure; mother with type 2 diabetes",
+    otros: "I work eight hours a day at a computer. I drink 4 or 5 rounds of yerba mate a day.",
+  },
+  r: {
+    cansancio: { desde: "4 months ago", nota: "I get up as tired as when I went to bed." },
+    cefalea: { desde: "1 year ago", nota: "In the afternoon, almost always behind the eyes." },
+    sueno: { desde: "6 months ago" },
+    ronquido: { nota: "My partner says I snore loudly and sometimes pause." },
+    pelo: { desde: "3 months ago" },
+    fatiga: { desde: "1 year ago", nota: "Burning and dryness at the end of the day." },
+    encias: { desde: "1 month ago" },
+    cervical: { desde: "8 months ago", nota: "Tightness that goes up to the base of the skull." },
+    muneca: { desde: "8 months ago", nota: "Tingling in the right hand." },
+    acidez: { desde: "1 year ago", nota: "After eating late." },
+    cx_apnea_siesta: { desde: "2 months ago", nota: "It happened once in a meeting." },
+  },
+  notas: { cuello: "Sometimes my hands go numb when I wake up." },
+};

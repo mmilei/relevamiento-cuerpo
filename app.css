@@ -18,7 +18,14 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* ---- Lista de zonas ---- */
 #zonas { display: flex; flex-direction: column; border-right: 1px solid var(--line); padding: var(--s5) 0 var(--s4); overflow: hidden; background: linear-gradient(180deg, #0e1217, var(--bg)); }
-#zonas h1 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--tx2); font-weight: 600; margin: 0 var(--s5) var(--s3); }
+.cab-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin: 0 var(--s5) var(--s3); }
+#zonas h1 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--tx2); font-weight: 600; margin: 0; }
+/* Selector de idioma ES / EN (escritorio: arriba de la lista; celular: en la barra superior) */
+.lang { display: inline-flex; flex: none; border: 1px solid var(--line2); border-radius: 999px; overflow: hidden; }
+.lang button, #zonas .lang button { display: block; width: auto; background: none; border: 0; border-radius: 0; color: var(--tx3); font: inherit; font-size: 11px;
+  font-weight: 600; letter-spacing: .06em; padding: 4px 10px; cursor: pointer; text-align: center; }
+.lang button:hover, #zonas .lang button:hover { color: var(--tx); }
+.lang button[aria-pressed="true"], #zonas .lang button[aria-pressed="true"] { background: var(--blue-bg); color: var(--blue); }
 #avance { margin: 0 var(--s5) var(--s4); }
 .barra { height: 6px; background: var(--line2); border-radius: 3px; overflow: hidden; }
 .barra i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--blue2), var(--blue)); transition: width .5s var(--ease); }
@@ -144,7 +151,7 @@ ol.pasos li::before { content: counter(p); position: absolute; left: 0; top: 2px
 
 @media (max-width: 1200px) {
   body { grid-template-columns: 188px minmax(0, 1fr) 430px; }
-  #zonas h1, #avance { margin-left: var(--s4); margin-right: var(--s4); }
+  .cab-nav, #avance { margin-left: var(--s4); margin-right: var(--s4); }
   #pie { padding-left: var(--s4); padding-right: var(--s4); }
   #nav .atajos { display: none; }
 }
@@ -156,11 +163,14 @@ ol.pasos li::before { content: counter(p); position: absolute; left: 0; top: 2px
   .solo-movil { display: block; }
   #topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s3); align-items: center; padding: calc(var(--s2) + env(safe-area-inset-top)) var(--s3) var(--s2);
     background: var(--panel); border-bottom: 1px solid var(--line); }
-  #topbar .barra { grid-column: 1 / -1; height: 4px; order: 3; }
+  #topbar .barra { grid-column: 1 / -1; grid-row: 3; height: 4px; }
+  #topbar #zsel { grid-row: 1; } #topbar #pend2 { grid-row: 1; }
+  #topbar .lang { grid-column: 2; grid-row: 2; }
+  #topbar .lang button { min-height: 36px; padding: 0 14px; font-size: 12px; }
   #zsel { width: 100%; min-height: 44px; background: var(--card); color: var(--tx); border: 1px solid var(--line2); border-radius: var(--r-s);
     font: inherit; font-size: 15px; font-weight: 500; padding: 0 12px; appearance: auto; }
   #pend2 { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 13px; white-space: nowrap; border-color: var(--blue2); background: var(--blue-bg); }
-  #avance2 { grid-column: 1 / -1; color: var(--tx3); font-size: 12px; margin-top: -2px; font-variant-numeric: tabular-nums; order: 2; }
+  #avance2 { grid-column: 1; grid-row: 2; color: var(--tx3); font-size: 12px; margin-top: -2px; font-variant-numeric: tabular-nums; }
   #panel { border-left: 0; border-top: 1px solid var(--line); }
   #contenido { padding: var(--s4) var(--s4) var(--s5); }
   #contenido h2 { font-size: 22px; }

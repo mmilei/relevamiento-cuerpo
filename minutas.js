@@ -1,22 +1,24 @@
 // Dueño: minutas. Hallazgos → turnos priorizados → minutas, vista final, impresión y exportación.
 // Contrato con el resto:
 //   - lee los globales `estado`, `ZONAS`, `ESP`, `RANGOS`, `PROMPT_AGENTE` y usa `$`, `esc`, `ir`, `guardar`,
-//     `aplica`, `itemsVisibles`, `zonasVisibles`, `armarPasos` de app.js.
+//     `aplica`, `itemsVisibles`, `zonasVisibles`, `armarPasos`, `traducirTextos` de app.js y `tr`, `LANG`, `UI`, `fmtLista` de i18n.js
+//     (todo texto que sale de acá, incluido el .md y las minutas, se escribe en el idioma activo).
 //   - expone `hallazgos()` (cada ítem con `it` y `esp`), `conexionesActivas()`, `itemsExtra()`, `turnos()`,
 //     `markdown()`, `exportar()`, `renderResumen()` y `manejarClickResumen(e)`.
 
 // ---------- Hallazgos ----------
 const rangoLabel = v => RANGOS.find(r => r.v === v)?.label || "";
 const nombreEsp = k => ESP[k]?.nombre || k;
-const INT = ["", "leve", "moderado", "fuerte"];
-const lc = s => (s[1] && s[1] === s[1].toLowerCase() ? s[0].toLowerCase() : s[0]) + s.slice(1);
+const INT = () => tr("int");
+// minúscula inicial salvo siglas ("ECG ...") y el pronombre inglés "I"
+const lc = s => (s[1] && s[1] === s[1].toLowerCase() && !/^I\b/.test(s) ? s[0].toLowerCase() : s[0]) + s.slice(1);
 const nombreSint = it => it.preguntar.split(": ")[0].replace(/\.$/, "");
 
 // Un hallazgo por respuesta que cuenta (null si no cuenta).
 function hallazgoDe(it, a) {
   if (!a) return null;
   if (it.tipo === "control" && a.v != null && a.v > it.cada)
-    return { esp: it.esp, tipo: "control", it, a, peso: a.v >= 42 ? 2 : 1, txt: `${it.label}: ${rangoLabel(a.v).toLowerCase()}` };
+    return { esp: it.esp, tipo: "control", it, a, peso: a.v >= 42 ? 2 : 1, txt: `${it.label}: ${lc(rangoLabel(a.v))}` };
   if (it.tipo === "sintoma" && a.si) return { esp: it.esp, tipo: "sintoma", it, a, peso: (a.int || 1) + (it.alerta ? 2 : 0), alerta: it.alerta };
   if (it.tipo === "pregunta" && a.si != null && (a.si !== !!it.invertida)) return { esp: it.esp, tipo: "pregunta", it, a, peso: 1 };
   if (it.tipo === "nota" && a.txt?.trim()) return { esp: it.esp, tipo: "contexto", it, a, txt: a.txt.trim(), peso: 0 };
@@ -64,60 +66,47 @@ function turnos() {
   return lista;
 }
 
-const unir = xs => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
 
 // "Vengo por ..." en primera persona.
 function motivo(t) {
   const nombres = t.hs.filter(h => h.tipo === "sintoma").sort((a, b) => b.peso - a.peso).map(h => lc(nombreSint(h.it)));
   const partes = [];
-  if (t.esp === "clinico") partes.push("un control general y que me pidan análisis");
-  partes.push(...nombres.slice(0, 3), ...(nombres.length > 3 ? [`${nombres.length - 3} molestia${nombres.length > 4 ? "s" : ""} más`] : []));
-  if (t.hs.some(h => h.tipo === "nota")) partes.push("cosas que anoté");
-  if (t.hs.some(h => h.tipo === "control") && t.esp !== "clinico") partes.push("un control atrasado");
-  return `Vengo por ${partes.length ? unir(partes) : "una consulta puntual"}.`;
+  if (t.esp === "clinico") partes.push(tr("vengoClinico"));
+  partes.push(...nombres.slice(0, 3), ...(nombres.length > 3 ? [tr("vengoMas", nombres.length - 3)] : []));
+  if (t.hs.some(h => h.tipo === "nota")) partes.push(tr("vengoNotas"));
+  if (t.hs.some(h => h.tipo === "control") && t.esp !== "clinico") partes.push(tr("vengoControl"));
+  return tr("vengoPor", partes.length ? fmtLista(partes) : tr("vengoNada"));
 }
 
 // Por qué está en ese lugar de la lista (visible en la app y en el .md).
 function porQue(t) {
-  if (t.esp === "clinico" && !t.alerta && !t.hs.length) return "Va primero: pide los análisis y deriva al resto.";
+  if (t.esp === "clinico" && !t.alerta && !t.hs.length) return tr("pqPrimero");
   const p = [];
   const al = t.hs.filter(h => h.alerta).map(h => lc(nombreSint(h.it)));
-  if (al.length) p.push(`señal de alerta (${al.join(", ")}): no espera`);
+  if (al.length) p.push(tr("pqAlerta", al.join(", ")));
   const fuertes = t.hs.filter(h => h.tipo === "sintoma" && !h.alerta && h.a.int === 3).map(h => lc(nombreSint(h.it)));
-  if (fuertes.length) p.push(`molestia fuerte (${fuertes.join(", ")})`);
+  if (fuertes.length) p.push(tr("pqFuerte", fuertes.join(", ")));
   const viejos = t.hs.filter(h => h.tipo === "control" && h.peso >= 2).length;
-  if (viejos) p.push(`${viejos} control${viejos > 1 ? "es" : ""} de más de 2 años o nunca hecho${viejos > 1 ? "s" : ""}`);
+  if (viejos) p.push(tr("pqViejos", viejos));
   const venc = t.hs.filter(h => h.tipo === "control" && h.peso < 2).length;
-  if (venc) p.push(`${venc} control${venc > 1 ? "es" : ""} vencido${venc > 1 ? "s" : ""}`);
+  if (venc) p.push(tr("pqVencidos", venc));
   const resto = t.hs.filter(h => (h.tipo === "sintoma" && !h.alerta && h.a.int !== 3) || h.tipo === "nota" || h.tipo === "pregunta").length;
-  if (resto) p.push(`${resto} tema${resto > 1 ? "s" : ""} más`);
-  const s = p.join("; ") || "consulta puntual";
-  return (t.esp === "clinico" ? "Va primero: pide los análisis y deriva al resto. " : "") + s[0].toUpperCase() + s.slice(1) + ".";
+  if (resto) p.push(tr("pqTemas", resto));
+  const s = p.join("; ") || tr("pqPuntual");
+  return (t.esp === "clinico" ? tr("pqPrimero") + " " : "") + s[0].toUpperCase() + s.slice(1) + ".";
 }
 
 // ---------- Contenido de una minuta ----------
-const LLEVAR = {
-  clinico: "carnet de vacunas, lista de la medicación que tomo",
-  cardio: "electros o análisis anteriores, lista de la medicación",
-  oftalmo: "anteojos o lentes de contacto actuales",
-  odonto: "radiografías anteriores",
-  dermato: "fotos de lo que va cambiando",
-  trauma: "radiografías o resonancias anteriores",
-  neuro: "estudios de imágenes anteriores",
-  orl: "audiometrías anteriores",
-};
-const DATOS_LABEL = { sexo: "Sexo", edad: "Edad", medicacion: "Medicación actual", actividad: "Actividad física",
-  actividadDetalle: "Detalle de la actividad", alergias: "Alergias a medicamentos",
-  antecedentes: "Operaciones o enfermedades previas", familia: "Antecedentes familiares", otros: "Otros datos" };
-const SEXO_TXT = { m: "hombre", f: "mujer", x: "prefiere no decir" };
-const etiquetaDato = k => DATOS_LABEL[k] || (k[0].toUpperCase() + k.slice(1).replace(/([A-Z])/g, " $1").toLowerCase());
-
-const orden = k => { const i = Object.keys(DATOS_LABEL).indexOf(k); return i < 0 ? 99 : i; };
-function datosTexto() {
+const ORDEN_DATOS = Object.keys(UI.es.datosLabel);
+const etiquetaDato = k => tr("datosLabel")[k] || (k[0].toUpperCase() + k.slice(1).replace(/([A-Z])/g, " $1").toLowerCase());
+const orden = k => { const i = ORDEN_DATOS.indexOf(k); return i < 0 ? 99 : i; };
+// [clave, etiqueta, valor] de lo que la persona cargó en su perfil, en el idioma activo.
+function datosPares() {
   return Object.entries(estado.datos || {}).filter(([, v]) => v != null && typeof v !== "object" && String(v).trim())
     .sort(([a], [b]) => orden(a) - orden(b))
-    .map(([k, v]) => `${etiquetaDato(k)}: ${k === "sexo" ? SEXO_TXT[v] || v : String(v).trim()}${k === "edad" && /^\d+$/.test(String(v).trim()) ? " años" : ""}`);
+    .map(([k, v]) => [k, etiquetaDato(k), (k === "sexo" ? tr("sexoTxt")[v] || v : String(v).trim()) + (k === "edad" && /^\d+$/.test(String(v).trim()) ? tr("anios") : "")]);
 }
+const datosTexto = () => datosPares().map(([, k, v]) => `${k}: ${v}`);
 
 const MAX_NOTO = 6, MAX_PEDIR = 8;
 // `completo`: sin recorte (la hoja impresa no puede mandar a "ver más en la app"). En pantalla, .md y .json se corta.
@@ -125,7 +114,7 @@ function minuta(t, completo = false) {
   const maxNoto = completo ? Infinity : MAX_NOTO, maxPedir = completo ? Infinity : MAX_PEDIR;
   const sint = t.hs.filter(h => h.tipo === "sintoma").sort((a, b) => b.peso - a.peso);
   const noto = sint.map(h => {
-    const det = [INT[h.a.int || 1], h.a.desde?.trim() && `desde ${h.a.desde.trim()}`].filter(Boolean).join(", ");
+    const det = [INT()[h.a.int || 1], h.a.desde?.trim() && tr("desdeDe", h.a.desde.trim())].filter(Boolean).join(", ");
     return `${nombreSint(h.it)} (${det})${h.a.nota?.trim() ? ` — ${h.a.nota.trim()}` : ""}`;
   });
   for (const h of t.hs.filter(h => h.tipo === "nota")) noto.push(h.txt);
@@ -133,53 +122,53 @@ function minuta(t, completo = false) {
     ...t.hs.filter(h => h.tipo === "control" || h.tipo === "pregunta").map(h => h.it.preguntar),
     ...sint.map(h => h.it.preguntar).filter(p => p.includes(": ")),
   ])];
-  const llevar = ["DNI", "credencial de obra social o prepaga", "estudios previos que tenga"];
-  if (LLEVAR[t.esp]) llevar.push(LLEVAR[t.esp]);
-  else if (estado.datos?.medicacion?.trim()) llevar.push("lista de la medicación");
+  const llevar = [...tr("llevarBase")];
+  if (tr("llevar")[t.esp]) llevar.push(tr("llevar")[t.esp]);
+  else if (estado.datos?.medicacion?.trim()) llevar.push(tr("llevarMedicacion"));
   return {
     esp: t.esp, nombre: nombreEsp(t.esp), vengo: motivo(t), porQue: porQue(t),
     noto: noto.slice(0, maxNoto), notoMas: Math.max(0, noto.length - maxNoto),
     controles: t.hs.filter(h => h.tipo === "control").map(h => h.txt),
     pedir: pedir.slice(0, maxPedir), pedirMas: Math.max(0, pedir.length - maxPedir),
-    contexto: [...datosTexto(), ...t.hs.filter(h => h.tipo === "contexto").map(h => `Hábitos: ${h.txt}`)],
+    contexto: [...datosTexto(), ...t.hs.filter(h => h.tipo === "contexto").map(h => `${tr("habitos")}: ${h.txt}`)],
     llevar,
   };
 }
-const RESPUESTAS = ["Diagnóstico o qué me dijo", "Estudios o recetas que me pidió", "Cuándo vuelvo"];
 
 // ---------- Markdown ----------
 function hoy() { return new Date().toLocaleDateString("sv-SE"); }
 
 function minutaMd(t, i, f) {
   const m = minuta(t), L = [];
-  L.push(`### ${i + 1}. ${m.nombre}`, "", `*Minuta para leer en la consulta. Relevamiento del ${f}. Turno: ____*`, "", `**${m.vengo}**`, "");
-  if (m.noto.length) L.push("**Lo que noto:**", ...m.noto.map(x => `- ${x}`), ...(m.notoMas ? [`- (y ${m.notoMas} más)`] : []), "");
-  if (m.controles.length) L.push("**Controles atrasados:**", ...m.controles.map(x => `- ${x}`), "");
-  if (m.pedir.length) L.push("**Quiero pedir o preguntar:**", ...m.pedir.map(x => `- ${x}`), ...(m.pedirMas ? [`- (y ${m.pedirMas} más)`] : []), "");
-  if (m.contexto.length) L.push("**Contexto:**", ...m.contexto.map(x => `- ${x}`), "");
-  L.push(`**Qué llevar:** ${m.llevar.join(", ")}.`, "", "**Respuestas del médico:**", ...RESPUESTAS.map(r => `- ${r}: `), "");
+  L.push(`### ${i + 1}. ${m.nombre}`, "", tr("mdMinutaIntro", f), "", `**${m.vengo}**`, "");
+  if (m.noto.length) L.push(`**${tr("mdNoto")}:**`, ...m.noto.map(x => `- ${x}`), ...(m.notoMas ? [`- (${tr("mdMas", m.notoMas)})`] : []), "");
+  if (m.controles.length) L.push(`**${tr("mdControles")}:**`, ...m.controles.map(x => `- ${x}`), "");
+  if (m.pedir.length) L.push(`**${tr("mdPedir")}:**`, ...m.pedir.map(x => `- ${x}`), ...(m.pedirMas ? [`- (${tr("mdMas", m.pedirMas)})`] : []), "");
+  if (m.contexto.length) L.push(`**${tr("mdContexto")}:**`, ...m.contexto.map(x => `- ${x}`), "");
+  L.push(`**${tr("mdLlevar")}:** ${m.llevar.join(", ")}.`, "", `**${tr("mdRespuestas")}:**`, ...tr("respuestasMed").map(r => `- ${r}: `), "");
   return L.join("\n");
 }
 
 function markdown() {
   const ts = turnos(), f = hoy(), datos = datosTexto();
-  const L = ["---", `title: "Relevamiento del cuerpo ${f}"`, `date: ${f}`, "tags: [salud, turnos-medicos]", "---", "",
-    `# Relevamiento del cuerpo — ${f}`, "",
-    "Ordena los turnos médicos a sacar y arma una minuta por especialista. No diagnostica ni reemplaza la consulta.", ""];
-  if (datos.length) L.push("## Datos de la persona", "", ...datos.map(x => `- ${x}`), "");
-  L.push("## Turnos a sacar, en orden", "");
-  ts.forEach(t => L.push(`- [ ] Sacar turno: ${nombreEsp(t.esp)} — ${t.prio}. ${porQue(t)}`));
+  const L = ["---", `title: "${tr("mdTitulo", f)}"`, `date: ${f}`, `tags: ${tr("mdTags")}`, `lang: ${LANG}`, "---", "",
+    `# ${tr("mdH1", f)}`, "", tr("mdIntro"), ""];
+  if (datos.length) L.push(`## ${tr("mdDatos")}`, "", ...datos.map(x => `- ${x}`), "");
+  L.push(`## ${tr("mdTurnos")}`, "");
+  ts.forEach(t => L.push(`- [ ] ${tr("mdSacar")}: ${nombreEsp(t.esp)} — ${tr("mdPrio")[t.prio]}. ${porQue(t)}`));
   const alertas = hallazgos().filter(h => h.alerta);
-  if (alertas.length) L.push("", "> **No esperar al orden de la lista:** " + alertas.map(h => nombreSint(h.it).toLowerCase()).join("; ") +
-    ". Si es fuerte o empezó hace poco, consultar pronto.");
-  L.push("", "## Minutas", "", "Cada sección se puede leer sola en la consulta.", "");
+  if (alertas.length) L.push("", `> **${tr("mdAlerta")}** ` + alertas.map(h => lc(nombreSint(h.it))).join("; ") +
+    `. ${tr("mdAlerta2")}`);
+  L.push("", `## ${tr("mdMinutas")}`, "", tr("mdCadaSeccion"), "");
   ts.forEach((t, i) => L.push(minutaMd(t, i, f)));
   return L.join("\n");
 }
 
 // ---------- Export JSON (formato documentado en docs/formato-export.md) ----------
 const FORMATO = "relevamiento-cuerpo", VERSION = 1;
-const RESP = a => a.v !== undefined ? rangoLabel(a.v) : a.si !== undefined ? (a.si ? "Sí" : "No") : a.txt;
+const RESP = a => a.v !== undefined ? rangoLabel(a.v) : a.si !== undefined ? tr(a.si ? "si" : "no") : a.txt;
+// `intensidad` es un valor fijo del formato (leve | moderado | fuerte): no se traduce, lo lee otra herramienta.
+const INT_JSON = UI.es.int;
 function exportar() {
   const f = hoy(), items = [...zonasVisibles().flatMap(z => itemsVisibles(z).map(it => [it, z.id])), ...itemsExtra().map(it => [it, "preguntas-extra"])];
   const zonaDe = Object.fromEntries(items.map(([it, z]) => [it.id, z]));
@@ -189,22 +178,22 @@ function exportar() {
     items_[it.id] = { zona: z, pregunta: it.label, respuesta: RESP(a), ...Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined && v !== "")) };
   }
   return {
-    formato: FORMATO, version: VERSION, fecha: f,
+    formato: FORMATO, version: VERSION, fecha: f, idioma: LANG,
     perfil: Object.fromEntries(Object.entries(estado.datos).filter(([, v]) => String(v ?? "").trim())),
     turnos: turnos().map((t, i) => { const m = minuta(t); return {
       orden: i + 1, especialista: nombreEsp(t.esp), id: t.esp, prioridad: t.prio, alerta: t.alerta, porQue: porQue(t),
       minuta: { vengo: m.vengo, noto: m.noto, controlesAtrasados: m.controles, preguntar: m.pedir, contexto: m.contexto, llevar: m.llevar } }; }),
     hallazgos: hallazgos().map(h => ({
       ...(h.it ? { id: h.it.id } : {}), zona: h.zona || zonaDe[h.it?.id] || null, especialista: h.esp, tipo: h.tipo, alerta: !!h.alerta,
-      texto: h.txt || (h.it.label + (h.tipo === "pregunta" ? (h.a.si ? " Sí." : " No.") : "")),
-      ...(h.tipo === "sintoma" ? { intensidad: INT[h.a.int || 1], desde: h.a.desde || undefined, detalle: h.a.nota || undefined } : {}) })),
+      texto: h.txt || (h.it.label + (h.tipo === "pregunta" ? ` ${tr(h.a.si ? "si" : "no")}.` : "")),
+      ...(h.tipo === "sintoma" ? { intensidad: INT_JSON[h.a.int || 1], desde: h.a.desde || undefined, detalle: h.a.nota || undefined } : {}) })),
     respuestas: { items: items_, notasZona: Object.fromEntries(Object.entries(estado.notas).filter(([, v]) => v?.trim())) },
   };
 }
 const exportarTexto = () => JSON.stringify(exportar(), null, 2);
 
 // Prompt para pegar en cualquier asistente: las instrucciones (docs/para-agentes.md) más el JSON.
-const promptAgente = () => `${window.PROMPT_AGENTE.trim()}\n\n---\n\n## Datos del relevamiento (JSON)\n\n\`\`\`json\n${exportarTexto()}\n\`\`\`\n`;
+const promptAgente = () => `${window.PROMPT_AGENTE[LANG].trim()}\n\n---\n\n## ${tr("promptDatos")}\n\n\`\`\`json\n${exportarTexto()}\n\`\`\`\n`;
 
 // Carga un .json exportado: solo toma perfil y respuestas; turnos y hallazgos se recalculan.
 function importar(d) {
@@ -213,7 +202,7 @@ function importar(d) {
   for (const [id, x] of Object.entries(d.respuestas.items))
     r[id] = Object.fromEntries(["v", "si", "int", "desde", "nota", "txt"].filter(k => x[k] !== undefined).map(k => [k, x[k]]));
   Object.assign(estado, { r, notas: { ...d.respuestas.notasZona }, datos: { ...d.perfil }, vistos: {}, ejemplo: false });
-  armarPasos(); guardar(); ir(0);
+  traducirTextos(); armarPasos(); guardar(); ir(0);
 }
 
 // ---------- HTML de una minuta (panel y hoja impresa) ----------
@@ -223,20 +212,20 @@ function minutaHTML(t, { respuestas = false, imprimir = false } = {}) {
   const m = minuta(t, imprimir);
   const contexto = imprimir ? m.contexto.slice(datosTexto().length) : m.contexto;
   let h = `<p class="mi-vengo">${esc(m.vengo)}</p>`;
-  if (m.noto.length) h += `<h4>Lo que noto</h4>${lis(m.noto)}${m.notoMas ? `<p class="mi-mas">y ${m.notoMas} más en la app</p>` : ""}`;
-  if (m.controles.length) h += `<h4>Controles atrasados</h4>${lis(m.controles)}`;
-  if (m.pedir.length) h += `<h4>Quiero pedir o preguntar</h4>${lis(m.pedir, imprimir ? "chk" : "")}${m.pedirMas ? `<p class="mi-mas">y ${m.pedirMas} más en la app</p>` : ""}`;
-  if (contexto.length) h += `<h4>${imprimir ? "Hábitos" : "Contexto"}</h4>${lis(imprimir ? contexto.map(x => x.replace(/^Hábitos: /, "")) : contexto)}`;
-  h += `<h4>Qué llevar</h4><p>${esc(m.llevar.join(", "))}.</p>`;
-  if (respuestas) h += `<div class="resp"><h4>Respuestas del médico</h4>${RESPUESTAS.map(r => `<div class="mi-linea">${esc(r)}</div>`).join("")}
-    <p class="cierre-hoja">Turno: fecha ________ hora ______ lugar ______________________</p></div>`;
+  if (m.noto.length) h += `<h4>${tr("mdNoto")}</h4>${lis(m.noto)}${m.notoMas ? `<p class="mi-mas">${tr("mdMasApp", m.notoMas)}</p>` : ""}`;
+  if (m.controles.length) h += `<h4>${tr("mdControles")}</h4>${lis(m.controles)}`;
+  if (m.pedir.length) h += `<h4>${tr("mdPedir")}</h4>${lis(m.pedir, imprimir ? "chk" : "")}${m.pedirMas ? `<p class="mi-mas">${tr("mdMasApp", m.pedirMas)}</p>` : ""}`;
+  if (contexto.length) h += `<h4>${imprimir ? tr("habitos") : tr("mdContexto")}</h4>${lis(imprimir ? contexto.map(x => x.slice(tr("habitos").length + 2)) : contexto)}`;
+  h += `<h4>${tr("mdLlevar")}</h4><p>${esc(m.llevar.join(", "))}.</p>`;
+  if (respuestas) h += `<div class="resp"><h4>${tr("mdRespuestas")}</h4>${tr("respuestasMed").map(r => `<div class="mi-linea">${esc(r)}</div>`).join("")}
+    <p class="cierre-hoja">${tr("turnoLinea")}</p></div>`;
   return h;
 }
 
 // Hoja A4 pensada para llevar en papel o guardar como PDF. En pantalla se ve la hoja sobre fondo gris.
-const PRINT_CSS = `@page{size:A4;margin:14mm 15mm 16mm;
-  @bottom-left{content:"Relevamiento del cuerpo · ayuda a ordenar la consulta, no la reemplaza";font:8pt "Segoe UI",Arial,sans-serif;color:#7a8594}
-  @bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt "Segoe UI",Arial,sans-serif;color:#7a8594}}
+const PRINT_CSS = () => `@page{size:A4;margin:14mm 15mm 16mm;
+  @bottom-left{content:"${tr("pie")}";font:8pt "Segoe UI",Arial,sans-serif;color:#7a8594}
+  @bottom-right{content:"${tr("pagina")}" counter(page) "${tr("de")}" counter(pages);font:8pt "Segoe UI",Arial,sans-serif;color:#7a8594}}
 *{box-sizing:border-box}
 body{font:10pt/1.45 "Segoe UI","Helvetica Neue",Arial,sans-serif;color:#14202b;background:#e6eaef;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .barra{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;padding:10px 24px;background:#14202b;color:#cdd6df;font-size:13px}
@@ -265,24 +254,24 @@ p{margin:2px 0}
 @media screen and (max-width:230mm){.hoja{width:auto;min-height:0;margin:10px;padding:16px 14px}.paciente dl{grid-template-columns:1fr}}
 @media print{body{background:#fff}.barra{display:none}.hoja{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;break-after:page}.hoja:last-child{break-after:auto}}`;
 
-const fechaLarga = () => new Date().toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
+const fechaLarga = () => new Date().toLocaleDateString(tr("locale"), { day: "numeric", month: "long", year: "numeric" });
 function datosPaciente() {
-  const L = datosTexto().map(x => { const i = x.indexOf(": "); return [x.slice(0, i), x.slice(i + 2)]; });
-  if (!L.length) return "";
-  const g = Object.fromEntries(L), sx = [g.Sexo, g.Edad].filter(Boolean).join(", ");
-  const filas = [...(sx ? [["Persona", sx]] : []), ...L.filter(([k]) => !["Sexo", "Edad"].includes(k))];
-  return `<div class="paciente"><h4>Datos de la persona</h4><dl>${filas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>`;
+  const P = datosPares();
+  if (!P.length) return "";
+  const g = Object.fromEntries(P.map(([k, , v]) => [k, v])), sx = [g.sexo, g.edad].filter(Boolean).join(", ");
+  const filas = [...(sx ? [[tr("persona"), sx]] : []), ...P.filter(([k]) => !["sexo", "edad"].includes(k)).map(([, l, v]) => [l, v])];
+  return `<div class="paciente"><h4>${tr("mdDatos")}</h4><dl>${filas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>`;
 }
 
 function verMinutas() {
   const f = hoy(), ts = turnos(), datos = datosPaciente(), fl = fechaLarga();
-  const hojas = ts.map((t, i) => `<section class="hoja"><header class="cab"><span class="marca">Relevamiento del cuerpo</span><span>${fl}</span></header>
-    <div class="tit"><div class="nro">Minuta ${i + 1} de ${ts.length}</div><h1>${esc(nombreEsp(t.esp))}</h1><span class="prio ${t.prio}">${PRIO_TXT[t.prio] || t.prio}</span></div>
+  const hojas = ts.map((t, i) => `<section class="hoja"><header class="cab"><span class="marca">${tr("app")}</span><span>${fl}</span></header>
+    <div class="tit"><div class="nro">${tr("minutaNro", i + 1, ts.length)}</div><h1>${esc(nombreEsp(t.esp))}</h1><span class="prio ${t.prio}">${PRIO_TXT()[t.prio] || t.prio}</span></div>
     <p class="por">${esc(porQue(t))}</p>${datos}${minutaHTML(t, { respuestas: true, imprimir: true })}</section>`).join("");
   const w = window.open("", "_blank");
   if (!w) return false;
-  w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minutas ${f}</title><style>${PRINT_CSS}</style>
-    <div class="barra"><button onclick="print()">Imprimir o guardar como PDF</button><span>${ts.length} minuta${ts.length === 1 ? "" : "s"}, una por hoja</span></div>${hojas}</html>`);
+  w.document.write(`<!doctype html><html lang="${LANG}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tr("tituloImp", f)}</title><style>${PRINT_CSS()}</style>
+    <div class="barra"><button onclick="print()">${tr("imprimir")}</button><span>${tr("hojas", ts.length)}</span></div>${hojas}</html>`);
   w.document.close();
   return true;
 }
@@ -302,57 +291,51 @@ async function copiar(texto) {
 }
 const aviso = txt => { const o = $("ok"); if (o) o.textContent = txt; };
 
-const PRIO_TXT = { pronto: "No esperar", alta: "Alta", media: "Media", baja: "Baja" };
+const PRIO_TXT = () => tr("prio");
 function renderResumen() {
   const ts = turnos(), alertas = hallazgos().filter(h => h.alerta), nh = hallazgos().filter(h => h.tipo !== "contexto").length;
-  let h = `<section class="cierre"><h2>Turnos y minutas</h2>
-    <p class="sub">${ts.length ? "Esta es tu lista, en orden. Abrí cada turno para ver su minuta." : "Con lo que marcaste no hay turnos para sacar."}</p>
-    <div class="cifras"><div><b>${ts.length}</b><span>turno${ts.length === 1 ? "" : "s"}</span></div>
-      <div><b>${nh}</b><span>hallazgo${nh === 1 ? "" : "s"}</span></div>
-      ${alertas.length ? `<div class="al"><b>${alertas.length}</b><span>señal${alertas.length === 1 ? "" : "es"} de alerta</span></div>` : ""}</div>
-    <button class="btn pri" id="ver-min">Ver / imprimir minutas</button></section>`;
-  if (alertas.length) h += `<div class="alerta" style="margin:0 0 16px">⚠ Marcaste ${alertas.map(a => esc(nombreSint(a.it).toLowerCase())).join("; ")}. Eso no espera al orden de la lista: consultá pronto.</div>`;
-  h += `<details class="orden"><summary>Por qué este orden</summary><ol>
-      <li>Clínico primero: pide los análisis y deriva al resto.</li>
-      <li>Señales de alerta (no esperan).</li>
-      <li>Después, lo más fuerte: molestias fuertes y controles de más de 2 años o nunca hechos.</li>
-      <li>Al final, molestias leves y controles apenas vencidos.</li></ol></details>`;
+  let h = `<section class="cierre"><h2>${tr("resTitulo")}</h2>
+    <p class="sub">${tr(ts.length ? "resLista" : "resVacio")}</p>
+    <div class="cifras"><div><b>${ts.length}</b><span>${tr("cTurno", ts.length)}</span></div>
+      <div><b>${nh}</b><span>${tr("cHallazgo", nh)}</span></div>
+      ${alertas.length ? `<div class="al"><b>${alertas.length}</b><span>${tr("cAlerta", alertas.length)}</span></div>` : ""}</div>
+    <button class="btn pri" id="ver-min">${tr("verMin")}</button></section>`;
+  if (alertas.length) h += `<div class="alerta" style="margin:0 0 16px">${tr("resAlerta", alertas.map(a => esc(lc(nombreSint(a.it)))).join("; "))}</div>`;
+  h += `<details class="orden"><summary>${tr("ordenSum")}</summary><ol>
+      <li>${tr("orden1")}</li><li>${tr("orden2")}</li><li>${tr("orden3")}</li><li>${tr("orden4")}</li></ol></details>`;
   h += ts.map((t, i) => `<details class="turno ${t.prio}"><summary><span class="num">${i + 1}</span><span class="esp">${esc(nombreEsp(t.esp))}</span>
-    <span class="prio">${PRIO_TXT[t.prio] || t.prio}</span><span class="nota">${esc(porQue(t))}</span></summary>
+    <span class="prio">${PRIO_TXT()[t.prio] || t.prio}</span><span class="nota">${esc(porQue(t))}</span></summary>
     <div class="mi">${minutaHTML(t)}</div>
-    <button class="btn" data-copiar="${esc(t.esp)}">Copiar esta minuta</button></details>`).join("");
-  h += `<div class="grupo"><h3>Guardar</h3><div class="acciones">
-    <button class="btn" id="dl-md">Descargar .md</button>
-    <button class="btn" id="cp-md">Copiar .md</button>
-    <button class="btn" id="dl-json">Descargar .json</button>
-    <button class="btn" id="up-json">Cargar .json</button></div></div>
-    <div class="grupo"><h3>Con tu agente</h3><div class="acciones"><button class="btn" id="cp-prompt">Copiar prompt para tu agente</button></div></div>
+    <button class="btn" data-copiar="${esc(t.esp)}">${tr("copiarMin")}</button></details>`).join("");
+  h += `<div class="grupo"><h3>${tr("guardar")}</h3><div class="acciones">
+    <button class="btn" id="dl-md">${tr("dlMd")}</button>
+    <button class="btn" id="cp-md">${tr("cpMd")}</button>
+    <button class="btn" id="dl-json">${tr("dlJson")}</button>
+    <button class="btn" id="up-json">${tr("upJson")}</button></div></div>
+    <div class="grupo"><h3>${tr("conAgente")}</h3><div class="acciones"><button class="btn" id="cp-prompt">${tr("cpPrompt")}</button></div></div>
     <div class="ok" id="ok" role="status"></div>
-    <p class="aviso">Sirve para ordenarte y llegar con todo dicho; no reemplaza lo que decida el médico.
-    El .json guarda tus respuestas y se puede volver a cargar. El prompt para tu agente incluye todas tus respuestas:
-    pegalo solo en un asistente en el que confíes. Un agente puede conectar cosas que acá no, por ejemplo una medicación
-    con un especialista; revisá lo que proponga con tu médico.</p>
-    <p class="solo-movil"><button class="enlace" data-vaciar>Borrar todo y empezar de cero</button></p>`;
+    <p class="aviso">${tr("avisoLargo")}</p>
+    <p class="solo-movil"><button class="enlace" data-vaciar>${tr("reiniciar")}</button></p>`;
   return h;
 }
 
 function manejarClickResumen(e) {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.id === "ver-min" && !verMinutas()) aviso("El navegador bloqueó la ventana: permitila e intentá de nuevo.");
-  if (b.id === "dl-md") { descargar(`relevamiento-cuerpo-${hoy()}.md`, markdown(), "text/markdown"); aviso("Descargado."); }
-  if (b.id === "cp-md") copiar(markdown()).then(ok => aviso(ok ? "Copiado." : "No pude copiar."));
+  if (b.id === "ver-min" && !verMinutas()) aviso(tr("errPopup"));
+  if (b.id === "dl-md") { descargar(`relevamiento-cuerpo-${hoy()}.md`, markdown(), "text/markdown"); aviso(tr("okDescargado")); }
+  if (b.id === "cp-md") copiar(markdown()).then(ok => aviso(tr(ok ? "okCopiado" : "okNoCopio")));
   if (b.dataset.copiar) {
     const ts = turnos(), i = ts.findIndex(t => t.esp === b.dataset.copiar);
-    copiar(minutaMd(ts[i], i, hoy())).then(ok => aviso(ok ? "Minuta copiada." : "No pude copiar."));
+    copiar(minutaMd(ts[i], i, hoy())).then(ok => aviso(tr(ok ? "okMinuta" : "okNoCopio")));
   }
-  if (b.id === "dl-json") { descargar(`relevamiento-cuerpo-${hoy()}.json`, exportarTexto(), "application/json"); aviso("Descargado."); }
-  if (b.id === "cp-prompt") copiar(promptAgente()).then(ok => aviso(ok ? "Prompt copiado: pegalo en tu asistente." : "No pude copiar."));
+  if (b.id === "dl-json") { descargar(`relevamiento-cuerpo-${hoy()}.json`, exportarTexto(), "application/json"); aviso(tr("okDescargado")); }
+  if (b.id === "cp-prompt") copiar(promptAgente()).then(ok => aviso(tr(ok ? "okPrompt" : "okNoCopio")));
   if (b.id === "up-json") {
     const inp = Object.assign(document.createElement("input"), { type: "file", accept: ".json" });
     inp.onchange = async () => {
       try {
         importar(JSON.parse(await inp.files[0].text()));
-      } catch { aviso("Ese archivo no es un .json de este relevamiento."); }
+      } catch { aviso(tr("errJson")); }
     };
     inp.click();
   }
