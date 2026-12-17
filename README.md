@@ -48,7 +48,7 @@ To check a change visually without opening a browser: `bash tools/captura.sh <da
 
 ## Credits
 
-3D model: *Male Base Mesh* by orange-juice-games, CC0 1.0 ([source](https://github.com/BoQsc/Godot-3D-Male-Base-Mesh)), embedded as base64 in `assets/model.js`. 3D rendering: [three.js](https://threejs.org/).
+3D models: male and female base meshes from the MakeHuman community (hm08), CC0 1.0 ([source](https://github.com/makehumancommunity/makehuman)), embedded as base64 in `assets/model-m.js` and `assets/model-f.js` (the `.glb` files next to them are the originals). The body follows the profile's sex (female for "Mujer"; male otherwise). 3D rendering: [three.js](https://threejs.org/).
 
 ## License
 
