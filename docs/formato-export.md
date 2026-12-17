@@ -4,11 +4,14 @@ El botón **Descargar .json** del resumen baja un archivo con esta forma. El mis
 
 Versión actual: **1**. Un cambio que rompa la forma sube `version`; agregar campos opcionales no la sube. Quien lea el archivo debe ignorar las claves que no conozca.
 
+La app tiene interfaz en español y en inglés. Las claves, los ids y los valores fijos (`prioridad`, `tipo`, `intensidad`, `sexo`) son **los mismos en los dos idiomas**; lo que cambia es el texto legible (`especialista`, `porQue`, `minuta`, `texto`, `pregunta`, `respuesta`), que sale en el idioma activo al exportar. El campo opcional `idioma` (`"es"` o `"en"`) lo dice. **Cargar .json** acepta un archivo de cualquiera de los dos idiomas.
+
 ```json
 {
   "formato": "relevamiento-cuerpo",
   "version": 1,
   "fecha": "2026-12-16",
+  "idioma": "es",
   "perfil": { "sexo": "f", "edad": "42", "medicacion": "...", "actividad": "...", "actividadDetalle": "...",
               "alergias": "...", "antecedentes": "...", "familia": "...", "otros": "..." },
   "turnos": [ { "orden": 1, "especialista": "Clínico (médico de cabecera)", "id": "clinico", "prioridad": "pronto",
@@ -31,9 +34,10 @@ Versión actual: **1**. Un cambio que rompa la forma sube `version`; agregar cam
 |-------|-----------|
 | `formato`, `version` | Identifican el archivo. `formato` es siempre `"relevamiento-cuerpo"`. |
 | `fecha` | Día del export, `AAAA-MM-DD`. |
+| `idioma` | Opcional. Idioma de los textos legibles del archivo: `"es"` o `"en"`. Si falta, es español. |
 | `perfil` | Solo las claves con valor, todas texto. `sexo` es `"m"`, `"f"` o `"x"` (prefiere no decir); `edad` es texto con los años. El resto es texto libre. |
 | `turnos[]` | Especialistas en el orden en que conviene sacar el turno. `prioridad`: `pronto` (hay una señal de alerta), `alta`, `media` o `baja`. `id` es la clave del especialista en `data.js`. Las listas de `minuta` son frases listas para leer. |
-| `hallazgos[]` | Lo que cuenta como problema: síntomas marcados, controles atrasados, preguntas respondidas en el sentido que importa y notas libres. `tipo`: `sintoma`, `control`, `pregunta`, `nota` (nota libre de una zona) o `contexto`. `zona` es el id de la zona o `"preguntas-extra"`. `especialista` es el id del especialista al que va. `intensidad`, `desde` y `detalle` solo en síntomas. Un ítem oculto por `solo` nunca aparece. |
+| `hallazgos[]` | Lo que cuenta como problema: síntomas marcados, controles atrasados, preguntas respondidas en el sentido que importa y notas libres. `tipo`: `sintoma`, `control`, `pregunta`, `nota` (nota libre de una zona) o `contexto`. `zona` es el id de la zona o `"preguntas-extra"`. `especialista` es el id del especialista al que va. `intensidad` (siempre `leve`, `moderado` o `fuerte`, también en inglés), `desde` y `detalle` solo en síntomas. Un ítem oculto por `solo` nunca aparece. |
 | `respuestas.items` | Todo lo contestado (incluidos los "No") por id de ítem. `respuesta` es el texto legible; el resto son los valores crudos: `v` (control: meses desde el último control, `999` nunca, `998` no se acuerda), `si` (booleano), `int` (1 leve, 2 moderado, 3 fuerte), `desde`, `nota`, `txt`. |
 | `respuestas.notasZona` | Texto libre de "¿Algo más en esta zona?", por id de zona. |
 
