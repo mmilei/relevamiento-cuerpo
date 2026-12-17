@@ -9,6 +9,9 @@
 const LANG_KEY = "relevamiento-cuerpo-lang";   // aparte de "relevamiento-cuerpo-v1": el estado guardado no se toca
 let LANG = "es";
 
+const mesesEs = m => m === 12 ? "año" : m >= 24 ? m / 12 + " años" : m + " meses";
+const mesesEn = m => m === 12 ? "year" : m >= 24 ? m / 12 + " years" : m + " months";
+
 const UI = {
   es: {
     titulo: "Relevamiento del cuerpo: tus turnos médicos en orden",
@@ -34,7 +37,8 @@ const UI = {
     confirmaBorrar: "¿Borrar todas tus respuestas y empezar de cero? Esto no se puede deshacer.",
     confirmaEjemplo: "Esto reemplaza tus respuestas actuales por las de una persona ficticia. ¿Seguimos?",
     atrasado: "atrasado", porQueSum: "¿por qué?",
-    cada: m => `Recomendado: cada ${m >= 24 ? m / 12 + " años" : m + " meses"}.`,
+    cada: m => `Recomendado: cada ${mesesEs(m)}.`,
+    cadaEdad: xs => `Recomendado: ${xs.map((x, i) => `cada ${mesesEs(x.cada)} ${i ? "desde" : "hasta"} los ${i ? x.edadMin : xs[i + 1].edadMin - 1}`).join(" y ")}.`,
     no: "No", si: "Sí", leve: "Leve", moderado: "Moderado", fuerte: "Fuerte",
     phDesde: "¿Desde cuándo? (ej. hace 6 meses)", phDetalle: "Detalle: cuándo aparece, qué lo empeora...",
     phHabitos: "Ej.: mate todo el día, 2 cafés, caminatas...",
@@ -147,7 +151,8 @@ const UI = {
     confirmaBorrar: "Delete all your answers and start over? This cannot be undone.",
     confirmaEjemplo: "This replaces your current answers with those of a fictional person. Continue?",
     atrasado: "overdue", porQueSum: "why?",
-    cada: m => `Recommended: every ${m >= 24 ? m / 12 + " years" : m + " months"}.`,
+    cada: m => `Recommended: every ${mesesEn(m)}.`,
+    cadaEdad: xs => `Recommended: ${xs.map((x, i) => `every ${mesesEn(x.cada)} ${i ? "from age" : "up to age"} ${i ? x.edadMin : xs[i + 1].edadMin - 1}`).join(" and ")}.`,
     no: "No", si: "Yes", leve: "Mild", moderado: "Moderate", fuerte: "Severe",
     phDesde: "Since when? (e.g. 6 months ago)", phDetalle: "Details: when, what makes it worse...",
     phHabitos: "E.g.: yerba mate all day, 2 coffees, walks...",
@@ -249,8 +254,9 @@ const PARES = () => {
   const EN = window.DATA_EN || {}, p = [];
   for (const [k, e] of Object.entries(window.ESPECIALISTAS)) p.push([e, EN.esp?.[k]]);
   for (const r of window.RANGOS) p.push([r, { label: EN.rangos?.[r.v] }]);
-  for (const z of window.ZONAS) { p.push([z, EN.zonas?.[z.id]]); for (const it of z.items) p.push([it, EN.items?.[it.id]]); }
-  for (const c of window.CONEXIONES) { p.push([c, EN.conexiones?.[c.id]]); for (const it of c.preguntas) p.push([it, EN.items?.[it.id]]); }
+  const item = it => { p.push([it, EN.items?.[it.id]]); (it.porEdad || []).forEach((v, i) => p.push([v, EN.items?.[it.id]?.porEdad?.[i]])); };
+  for (const z of window.ZONAS) { p.push([z, EN.zonas?.[z.id]]); z.items.forEach(item); }
+  for (const c of window.CONEXIONES) { p.push([c, EN.conexiones?.[c.id]]); c.preguntas.forEach(item); }
   return p;
 };
 const ES_ORIG = new Map();

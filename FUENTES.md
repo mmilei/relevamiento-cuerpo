@@ -8,7 +8,7 @@ Revisadas el 2026-12-16. La app ordena turnos y arma qué decirle al médico: no
 |--------|--------------|
 | [Guía Nacional de HTA, versión breve 2026, Ministerio de Salud AR](https://www.argentina.gob.ar/sites/default/files/guia-breve-hta-2026-14-05.pdf) | Presión: de 18 a 40 años sin factores de riesgo y PA hasta 130/80, al menos 1 vez cada 3 a 5 años; más de 40 años o con riesgo, 1 vez al año. Evitar mate, cafeína y tabaco 30 minutos antes de medirla. |
 | [Vacunación 15 a 64 años, Ministerio de Salud AR](https://www.argentina.gob.ar/salud/vacunas/vacunacion-adultos) | Doble bacteriana: esquema de 3 dosis y refuerzo cada 10 años. Triple viral: 2 dosis con componente sarampión y rubéola; nacidos antes de 1965 se consideran inmunes. Antigripal: solo con factores de riesgo. Fiebre hemorrágica argentina: zona endémica. El control de salud debe incluir oftalmología y odontología. Gratis, sin orden médica. |
-| [USPSTF, recomendaciones A y B](https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics/uspstf-a-and-b-recommendations) | Presión (A, 18+); alcohol (B, 18+); drogas (B, 18+); tabaco (A); VIH 15-65 (A); hepatitis C 18-79 (B); hepatitis B y sífilis según riesgo. Diabetes recién desde los 35 con sobrepeso y estatinas desde los 40: no aplican. |
+| [USPSTF, recomendaciones A y B](https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics/uspstf-a-and-b-recommendations) | Presión (A, 18+); alcohol (B, 18+); drogas (B, 18+); tabaco (A); VIH 15-65 (A); hepatitis C 18-79 (B); hepatitis B y sífilis según riesgo. Diabetes desde los 35 con sobrepeso (B): respalda el análisis de sangre desde esa edad. Estatinas desde los 40: no aplican. |
 | [USPSTF, cáncer de piel](https://pubmed.ncbi.nlm.nih.gov/37071089/) | Examen visual por el médico en personas sin síntomas: evidencia insuficiente (I, 2023). No aplica a quien ya notó un lunar que cambió. |
 | [Ministerio de Salud AR, test de VPH](https://www.argentina.gob.ar/salud/glosario/test-VPH) | Test de VPH desde los 30 años; si es negativo, el próximo a los 5 años; menores de 30 se hacen PAP. |
 | [INC, Recomendaciones para el tamizaje organizado de cáncer colorrectal (2023)](https://argentina.gob.ar/sites/default/files/bancos/2023-09/2023-09-recomendaciones-para-el-tamizaje-organizado-cancer-colorrectal-poblacion-de-riesgo-promedio-argentina.pdf) | Riesgo promedio: de 50 a 75 años, test de sangre oculta inmunoquímico cada 2 años; no tamizar de 45 a 49 ni después de 75. |
@@ -42,7 +42,7 @@ No encontré una guía argentina ni internacional que fije estos puntos para un 
 
 ## Perfil y condiciones (`solo`)
 
-El contenido se adapta a sexo y edad con `solo: { sexo, edadMin, edadMax }`. Presión, análisis de sangre, PAP, test de VPH, mamografía, colon y PSA llevan la edad que marca cada guía.
+El contenido se adapta a sexo y edad con `solo: { sexo, edadMin, edadMax }`. Presión, análisis de sangre, PAP y test de VPH son una sola pregunta cada uno, con `porEdad`: sin edad se muestra un texto que cubre los dos tramos y con edad el del tramo que marca cada guía. Mamografía, colon y PSA llevan `solo` con la edad de su guía.
 
 ## Cambios de criterio respecto de la versión anterior
 

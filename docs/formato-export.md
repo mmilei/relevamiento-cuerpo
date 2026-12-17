@@ -41,6 +41,10 @@ La app tiene interfaz en español y en inglés. Las claves, los ids y los valore
 | `respuestas.items` | Todo lo contestado (incluidos los "No") por id de ítem. `respuesta` es el texto legible; el resto son los valores crudos: `v` (control: meses desde el último control, `999` nunca, `998` no se acuerda), `si` (booleano), `int` (1 leve, 2 moderado, 3 fuerte), `desde`, `nota`, `txt`. |
 | `respuestas.notasZona` | Texto libre de "¿Algo más en esta zona?", por id de zona. |
 
+## Ids que cambiaron
+
+Las preguntas que antes eran una variante por edad son una sola, con un solo id: `sangre_35` → `sangre`, `presion_40` → `presion`, `pap` y `vph` → `pap_vph`. En un archivo exportado antes, **Cargar .json** (y lo que ya estaba guardado en el navegador) pasa el id viejo al nuevo; si estaban los dos, queda el que ya tenía el id nuevo.
+
 ## Qué no hay en el archivo
 
 No hay nombre, documento ni contacto: la app no los pide. `perfil.otros`, `medicacion` y los textos libres son lo que la persona escribió; revisalos antes de compartir el archivo.

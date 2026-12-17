@@ -27,7 +27,11 @@ function revisar(obj, ov, donde) {
     if (c === "preguntar" && obj.tipo !== "pregunta" && obj.tipo !== "control" && obj[c].includes(": ") !== ov[c].includes(": "))
       err(`${donde}.preguntar: el nombre del síntoma antes de ": " tiene que mantenerse`);
   }
-  for (const c of Object.keys(ov)) if (!CAMPOS.includes(c)) err(`${donde}.${c}: campo desconocido`);
+  for (const c of Object.keys(ov)) if (!CAMPOS.includes(c) && c !== "porEdad") err(`${donde}.${c}: campo desconocido`);
+  if (obj.porEdad || ov.porEdad) {
+    if ((obj.porEdad || []).length !== (ov.porEdad || []).length) err(`${donde}.porEdad: es tiene ${(obj.porEdad || []).length} tramos y en ${(ov.porEdad || []).length}`);
+    (obj.porEdad || []).forEach((t, i) => revisar(t, ov.porEdad?.[i], `${donde}.porEdad[${i}]`));
+  }
 }
 const ids = { esp: new Set(), zonas: new Set(), items: new Set(), conexiones: new Set(), rangos: new Set() };
 for (const [k, e] of Object.entries(win.ESPECIALISTAS)) { ids.esp.add(k); revisar(e, EN.esp[k], `esp.${k}`); }

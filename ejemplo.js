@@ -8,7 +8,7 @@ window.EJEMPLO = {
     otros: "Trabajo ocho horas por día frente a la computadora. Tomo 4 o 5 mates por día.",
   },
   r: {
-    clinico: { v: 72 }, sangre_35: { v: 42 }, presion_40: { v: 18 }, vacunas: { v: 999 }, carnet: { si: true },
+    clinico: { v: 72 }, sangre: { v: 42 }, presion: { v: 18 }, vacunas: { v: 999 }, carnet: { si: true },
     its: { si: false }, sustancias: { si: false },
     cansancio: { si: true, int: 2, desde: "hace 4 meses", nota: "Me levanto igual de cansada que como me acosté." },
     cefalea: { si: true, int: 2, desde: "hace 1 año", nota: "A la tarde, casi siempre detrás de los ojos." },
@@ -25,7 +25,7 @@ window.EJEMPLO = {
     lumbar: { si: false }, dorsal: { si: false },
     acidez: { si: true, int: 1, desde: "hace 1 año", nota: "Después de comer tarde." },
     dolor_panza: { si: false }, transito: { si: false }, sangre_heces: { si: false },
-    gineco: { v: 42 }, vph: { v: 42 }, menstrual: { si: false },
+    gineco: { v: 42 }, pap_vph: { v: 42 }, menstrual: { si: false },
     dermato: { v: 998 }, lunares: { si: false },
     // Preguntas extra de las conexiones que se activan con lo de arriba
     cx_apnea_pausas: { si: true }, cx_apnea_manana: { si: true, int: 2 }, cx_apnea_siesta: { si: true, int: 1, desde: "hace 2 meses", nota: "Me pasó una vez en una reunión." },

@@ -17,7 +17,7 @@ const nombreSint = it => it.preguntar.split(": ")[0].replace(/\.$/, "");
 // Un hallazgo por respuesta que cuenta (null si no cuenta).
 function hallazgoDe(it, a) {
   if (!a) return null;
-  if (it.tipo === "control" && a.v != null && a.v > it.cada)
+  if (it.tipo === "control" && a.v != null && a.v > variante(it).cada)
     return { esp: it.esp, tipo: "control", it, a, peso: a.v >= 42 ? 2 : 1, txt: `${it.label}: ${lc(rangoLabel(a.v))}` };
   if (it.tipo === "sintoma" && a.si) return { esp: it.esp, tipo: "sintoma", it, a, peso: (a.int || 1) + (it.alerta ? 2 : 0), alerta: it.alerta };
   if (it.tipo === "pregunta" && a.si != null && (a.si !== !!it.invertida)) return { esp: it.esp, tipo: "pregunta", it, a, peso: 1 };
@@ -119,7 +119,7 @@ function minuta(t, completo = false) {
   });
   for (const h of t.hs.filter(h => h.tipo === "nota")) noto.push(h.txt);
   const pedir = [...new Set([
-    ...t.hs.filter(h => h.tipo === "control" || h.tipo === "pregunta").map(h => h.it.preguntar),
+    ...t.hs.filter(h => h.tipo === "control" || h.tipo === "pregunta").map(h => variante(h.it).preguntar),
     ...sint.map(h => h.it.preguntar).filter(p => p.includes(": ")),
   ])];
   const llevar = [...tr("llevarBase")];
@@ -201,7 +201,7 @@ function importar(d) {
   const r = {};
   for (const [id, x] of Object.entries(d.respuestas.items))
     r[id] = Object.fromEntries(["v", "si", "int", "desde", "nota", "txt"].filter(k => x[k] !== undefined).map(k => [k, x[k]]));
-  Object.assign(estado, { r, notas: { ...d.respuestas.notasZona }, datos: { ...d.perfil }, vistos: {}, ejemplo: false });
+  Object.assign(estado, { r: migrarIds(r), notas: { ...d.respuestas.notasZona }, datos: { ...d.perfil }, vistos: {}, ejemplo: false });
   traducirTextos(); armarPasos(); guardar(); ir(0);
 }
 

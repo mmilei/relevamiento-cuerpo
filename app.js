@@ -10,7 +10,11 @@ const KEY = "relevamiento-cuerpo-v1";
 
 // ---------- Estado ----------
 const VACIO = () => ({ paso: 0, r: {}, notas: {}, datos: {}, vistos: {}, ejemplo: false });
+// Ítems que se unificaron (antes una variante por edad): lo guardado o importado con el id viejo pasa al nuevo.
+const IDS_VIEJOS = { sangre_35: "sangre", presion_40: "presion", pap: "pap_vph", vph: "pap_vph" };
+const migrarIds = r => { for (const [viejo, nuevo] of Object.entries(IDS_VIEJOS)) if (r[viejo]) { r[nuevo] ||= r[viejo]; delete r[viejo]; } return r; };
 const estado = Object.assign(VACIO(), JSON.parse(localStorage.getItem(KEY) || "{}"));
+migrarIds(estado.r);
 const guardar = () => localStorage.setItem(KEY, JSON.stringify(estado));
 
 // `solo` (ítems, zonas y conexiones): se oculta solo si la clave está puesta, el perfil tiene ese dato y no coincide.
@@ -21,6 +25,12 @@ function aplica(solo) {
   if (solo.sexo && (d.sexo === "m" || d.sexo === "f") && d.sexo !== solo.sexo) return false;
   if (!isNaN(edad) && ((solo.edadMin != null && edad < solo.edadMin) || (solo.edadMax != null && edad > solo.edadMax))) return false;
   return true;
+}
+// `porEdad` (ver data.js): con edad conocida devuelve el ítem con los campos de su tramo; sin edad, el ítem tal cual.
+// Se lee con esto todo lo que depende de la edad (cada, help, porQue, fuente, preguntar); `h.it` sigue siendo el ítem original.
+function variante(it) {
+  const edad = parseInt((estado.datos || {}).edad, 10), v = isNaN(edad) ? null : it.porEdad?.filter(x => edad >= x.edadMin).pop();
+  return v ? { ...it, ...v } : it;
 }
 const itemsVisibles = z => z.items.filter(it => aplica(it.solo));
 const zonasVisibles = () => ZONAS.filter(z => aplica(z.solo));
@@ -141,8 +151,8 @@ function traducirTextos() {
   for (const k of Object.keys(estado.notas)) estado.notas[k] = f(estado.notas[k]);
 }
 
-function itemHTML(it) {
-  const a = estado.r[it.id] || {};
+function itemHTML(item) {
+  const it = variante(item), a = estado.r[it.id] || {};
   const falta = it.tipo !== "nota" && !respondido(it, a);
   let h = `<div class="item${falta ? " falta" : " resp"}" data-id="${it.id}"><div class="lbl">${esc(it.label)}`;
   if (it.tipo === "control" && a.v > it.cada) h += `<span class="badge">${tr("atrasado")}</span>`;
@@ -151,7 +161,7 @@ function itemHTML(it) {
   if (it.porQue || it.fuente) h += `<details class="porque"><summary>${tr("porQueSum")}</summary>${it.porQue ? `<div>${esc(it.porQue)}</div>` : ""}${it.fuente ? `<div class="fuente">${esc(it.fuente)}</div>` : ""}</details>`;
   if (it.tipo === "control") {
     h += chips("v", RANGOS.map(r => [r.v, r.label]), a.v);
-    h += `<div class="help" style="margin:8px 0 0">${tr("cada", it.cada)}</div>`;
+    h += `<div class="help" style="margin:8px 0 0">${it.porEdad && it === item ? tr("cadaEdad", it.porEdad) : tr("cada", it.cada)}</div>`;
   } else if (it.tipo === "sintoma" || it.tipo === "pregunta") {
     h += chips("si", [[false, tr("no")], [true, tr("si")]], a.si);
     if (it.tipo === "sintoma" && a.si) {
