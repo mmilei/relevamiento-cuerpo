@@ -54,7 +54,7 @@ const UI = {
     paso2: "En cada zona marcás el último control y qué te molesta. Si no hay nada, un clic en <b>Nada en esta zona</b>.",
     paso3: "Al final sale la lista de turnos en orden y las minutas.",
     perfilTitulo: "Tu perfil <span>opcional</span>",
-    perfilSub: "Ajusta las preguntas por sexo y edad, y va al pie de cada minuta. Lo que no sepas, dejalo vacío.",
+    perfilSub: "Sirve para ajustar las preguntas por sexo y edad, y va al pie de cada minuta. Lo que no sepas, dejalo vacío.",
     sexo: "Sexo", edad: "Edad", phEdad: "Años",
     masDatos: "Más datos para las minutas <span>medicación, alergias, antecedentes</span>",
     lMedicacion: "Medicación que tomás hoy", phMedicacion: "Nada / nombre y dosis",
