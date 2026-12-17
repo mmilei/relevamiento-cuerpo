@@ -14,26 +14,29 @@ let pintarZona = () => {};
 //   sesgo = inclinación del carril lateral con la altura (brazos en A)
 //   soft = ancho del borde difuso del resaltado
 //   z = [min, max] opcional: profundidad (fracción de la altura; el 0 depende del modelo, por eso va por sexo)
-// vista: giro = ángulo de la cámara (0 = de frente), h = altura a mirar, zoom.
+// vista: giro = ángulo de la cámara (0 = de frente), h = altura a mirar, alto/ancho = metros que tienen que entrar
+// en pantalla (la cámara se aleja lo necesario según la forma real del contenedor, apaisado o bajito).
+// oval: el resaltado es una elipse difusa en vez de una caja (centro y radios = los de la caja; en el torso lx va de -w a w).
 // ancla: dónde va el punto de hallazgos (h, x lateral, dir: f frente, b espalda, l costado).
 // Una zona sin entrada acá muestra el cuerpo entero sin resaltar.
 const zg = (vista, h, lx, lado, extra) => ({ vista, h, lx, lado, soft: 0.012, sesgo: 0, z: [-9, 9], ...extra });
+const V = (giro, h, alto, ancho) => ({ giro, h, alto, ancho });
 const ZONA_BASE = {
-  general: zg({ giro: 0, h: 0.5, zoom: 1 }, [0, 9], [0, 9], 0, { tenue: true }),
-  piel: zg({ giro: 0, h: 0.5, zoom: 1 }, [0, 9], [0, 9], 0, { tenue: true }),
-  cabeza: zg({ giro: 0.35, h: 0.92, zoom: 4.2 }, [0.875, 9], [0, 9], 0, { ancla: { h: 0.968, x: 0, dir: "f" } }),
-  ojos: zg({ giro: 0, h: 0.93, zoom: 5 }, [0.923, 0.946], [0.009, 0.029], 1, { soft: 0.006, ancla: { h: 0.942, x: 0.022, dir: "f" } }),
-  oidos: zg({ giro: 1.5708, h: 0.93, zoom: 5 }, [0.905, 0.955], [0.04, 0.07], 0, { soft: 0.006, z: [-0.026, 0.008], ancla: { h: 0.93, x: 0, dir: "l" } }),
-  nariz: zg({ giro: 0.3, h: 0.9, zoom: 6 }, [0.905, 0.935], [0, 0.014], 1, { soft: 0.006, ancla: { h: 0.918, x: 0, dir: "f" } }),
-  boca: zg({ giro: 0, h: 0.9, zoom: 5 }, [0.886, 0.906], [0, 0.024], 1, { soft: 0.006, ancla: { h: 0.896, x: 0, dir: "f" } }),
-  cuello: zg({ giro: 0.4, h: 0.85, zoom: 5 }, [0.835, 0.872], [0, 0.05], 0, { ancla: { h: 0.85, x: 0, dir: "f" } }),
-  brazos: zg({ giro: 0.3, h: 0.66, zoom: 1.6 }, [0.42, 0.85], [0.07, 0.17], 0, { sesgo: 0.58, soft: 0.02, ancla: { h: 0.66, x: 0.2, dir: "f" } }),
-  pecho: zg({ giro: 0, h: 0.74, zoom: 2.3 }, [0.68, 0.81], [0, 0.095], 1, { ancla: { h: 0.74, x: 0.04, dir: "f" } }),
-  espalda: zg({ giro: Math.PI, h: 0.68, zoom: 2.2 }, [0.54, 0.81], [0, 0.095], -1, { ancla: { h: 0.68, x: 0, dir: "b" } }),
-  abdomen: zg({ giro: 0, h: 0.6, zoom: 2.6 }, [0.535, 0.68], [0, 0.095], 1, { ancla: { h: 0.6, x: 0, dir: "f" } }),
-  genital: zg({ giro: 0, h: 0.5, zoom: 3.2 }, [0.45, 0.525], [0, 0.045], 1, { ancla: { h: 0.49, x: 0, dir: "f" } }),
-  piernas: zg({ giro: 0.4, h: 0.3, zoom: 1.8 }, [0.07, 0.54], [0, 0.16], 0, { soft: 0.02, ancla: { h: 0.32, x: 0.045, dir: "f" } }),
-  pies: zg({ giro: 0.5, h: 0.06, zoom: 3.5 }, [0, 0.075], [0, 9], 0, { ancla: { h: 0.03, x: 0.04, dir: "f" } }),
+  general: zg(V(0.3, 0.5, 2.0, 1.5), [0, 9], [0, 9], 0, { tenue: true }),
+  piel: zg(V(0.3, 0.5, 2.0, 1.5), [0, 9], [0, 9], 0, { tenue: true }),
+  cabeza: zg(V(0.35, 0.92, 0.5, 0.42), [0.875, 9], [0, 9], 0, { soft: 0.02, ancla: { h: 0.968, x: 0, dir: "f" } }),
+  ojos: zg(V(0, 0.93, 0.4, 0.32), [0.916, 0.953], [0.003, 0.036], 1, { oval: true, soft: 0.5, ancla: { h: 0.942, x: 0.022, dir: "f" } }),
+  oidos: zg(V(1.5708, 0.93, 0.4, 0.4), [0.9, 0.96], [0.035, 0.075], 0, { oval: true, soft: 0.5, z: [-0.026, 0.008], ancla: { h: 0.93, x: 0, dir: "l" } }),
+  nariz: zg(V(0.3, 0.9, 0.36, 0.3), [0.9, 0.94], [-0.018, 0.018], 1, { oval: true, soft: 0.5, ancla: { h: 0.918, x: 0, dir: "f" } }),
+  boca: zg(V(0, 0.9, 0.42, 0.32), [0.88, 0.912], [-0.03, 0.03], 1, { oval: true, soft: 0.5, ancla: { h: 0.896, x: 0, dir: "f" } }),
+  cuello: zg(V(0.4, 0.85, 0.5, 0.4), [0.835, 0.872], [0, 0.05], 0, { soft: 0.014, ancla: { h: 0.85, x: 0, dir: "f" } }),
+  brazos: zg(V(0.3, 0.62, 1.5, 1.5), [0.3, 0.85], [0.07, 0.19], 0, { sesgo: 0.58, soft: 0.02, ancla: { h: 0.66, x: 0.2, dir: "f" } }),
+  pecho: zg(V(0, 0.74, 0.62, 0.62), [0.665, 0.815], [-0.1, 0.1], 1, { oval: true, soft: 0.55, ancla: { h: 0.74, x: 0.04, dir: "f" } }),
+  espalda: zg(V(Math.PI, 0.68, 0.85, 0.75), [0.54, 0.81], [-0.105, 0.105], -1, { oval: true, soft: 0.5, ancla: { h: 0.68, x: 0, dir: "b" } }),
+  abdomen: zg(V(0, 0.6, 0.75, 0.65), [0.525, 0.685], [-0.1, 0.1], 1, { oval: true, soft: 0.5, ancla: { h: 0.6, x: 0, dir: "f" } }),
+  genital: zg(V(0, 0.5, 0.6, 0.5), [0.445, 0.53], [-0.05, 0.05], 1, { oval: true, soft: 0.5, ancla: { h: 0.49, x: 0, dir: "f" } }),
+  piernas: zg(V(0.4, 0.31, 1.35, 0.7), [0.075, 0.54], [0, 0.16], 0, { soft: 0.035, ancla: { h: 0.32, x: 0.045, dir: "f" } }),
+  pies: zg(V(0.5, 0.08, 0.42, 0.7), [0, 0.068], [0, 9], 0, { soft: 0.022, ancla: { h: 0.03, x: 0.04, dir: "f" } }),
 };
 // Diferencias del cuerpo femenino (se pisan campo por campo sobre ZONA_BASE).
 const ZONA_F = {
@@ -46,7 +49,7 @@ function usarSexo(sx) {
     const g = ZONA_GEO[id] = { ...base, ...(sx === "f" ? ZONA_F[id] : null) };
     // Para clics y hover: la misma caja que el shader, con el borde difuso incluido.
     g.match = p => {
-      const lx = p.lx - g.sesgo * (0.82 - p.h), s = g.soft;
+      const lx = p.lx - g.sesgo * (0.82 - p.h), s = g.oval ? 0.01 : g.soft;
       return p.h >= g.h[0] - s && p.h <= g.h[1] + s && lx >= g.lx[0] - s && lx <= g.lx[1] + s
         && (g.lado === 0 || (g.lado > 0) === p.front) && p.z >= g.z[0] - s && p.z <= g.z[1] + s;
     };
@@ -60,49 +63,76 @@ const ZONA_ORDEN = ["ojos", "boca", "oidos", "nariz", "cuello", "brazos", "pecho
 function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
   // ---------- Escena 3D ----------
   const cont = document.getElementById("escena");
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0); // el fondo (degradé) lo pone escena.css
   cont.prepend(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0a0c0f);
-  scene.fog = new THREE.Fog(0x0a0c0f, 4, 9);
   const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 50);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.enablePan = false;
-  controls.minDistance = 0.35; controls.maxDistance = 6; controls.autoRotateSpeed = 0.8;
+  controls.minDistance = 0.35; controls.maxDistance = 6; controls.autoRotateSpeed = 0.7;
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)"); // sin giro en reposo ni vuelos: la cámara salta
 
-  // Piso: anillos tenues
-  const piso = new THREE.Group();
-  for (const [r, o] of [[0.45, .35], [0.8, .18], [1.2, .08]]) {
-    const g = new THREE.RingGeometry(r, r + 0.004, 96);
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x6fb6ff, transparent: true, opacity: o }));
-    m.rotation.x = -Math.PI / 2; piso.add(m);
-  }
+  // Piso: un halo que se apaga hacia afuera y un anillo finísimo
+  const piso = new THREE.Mesh(new THREE.CircleGeometry(1.5, 96), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: "varying vec2 q; void main() { q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `varying vec2 q; void main() {
+      float r = length(q) / 1.5;
+      float halo = (1.0 - smoothstep(0.0, 0.8, r)) * 0.2;
+      float anillo = (1.0 - smoothstep(0.0, 0.004, abs(r - 0.36))) * 0.22 * (1.0 - r);
+      gl_FragColor = vec4(vec3(0.33, 0.55, 0.78), halo + anillo);
+    }`,
+  }));
+  piso.rotation.x = -Math.PI / 2; piso.position.y = -0.002; piso.renderOrder = -1;
   scene.add(piso);
 
   // ---------- Resaltado por zona, calculado por píxel (no depende de la resolución de la malla) ----------
-  // A = zona activa (fuerte), B = zona bajo el cursor (tenue). box = (hmin, hmax, lxmin, lxmax), par = (lado, soft, sesgo).
+  // A = zona activa (fuerte), B = zona bajo el cursor (tenue), R = varias zonas con su color (pantalla final).
+  // box = (hmin, hmax, lxmin, lxmax), par = (lado, soft, sesgo, oval).
+  const NR = 14;
+  const vecs = (n, T) => Array.from({ length: n }, () => new T());
   const U = {
     t: { value: 0 },
-    aBox: { value: new THREE.Vector4() }, aPar: { value: new THREE.Vector3() }, aZ: { value: new THREE.Vector2() }, aK: { value: 0 },
-    bBox: { value: new THREE.Vector4() }, bPar: { value: new THREE.Vector3() }, bZ: { value: new THREE.Vector2() }, bK: { value: 0 },
+    aBox: { value: new THREE.Vector4() }, aPar: { value: new THREE.Vector4() }, aZ: { value: new THREE.Vector2() }, aK: { value: 0 }, aCol: { value: new THREE.Vector3(0.36, 0.7, 1.0) },
+    bBox: { value: new THREE.Vector4() }, bPar: { value: new THREE.Vector4() }, bZ: { value: new THREE.Vector2() }, bK: { value: 0 },
+    rN: { value: 0 }, rBox: { value: vecs(NR, THREE.Vector4) }, rPar: { value: vecs(NR, THREE.Vector4) }, rZ: { value: vecs(NR, THREE.Vector2) }, rCol: { value: vecs(NR, THREE.Vector3) },
   };
   const GLSL_ZONA = `
-    uniform vec4 aBox; uniform vec3 aPar; uniform vec2 aZ; uniform float aK;
-    uniform vec4 bBox; uniform vec3 bPar; uniform vec2 bZ; uniform float bK;
+    uniform vec4 aBox; uniform vec4 aPar; uniform vec2 aZ; uniform float aK; uniform vec3 aCol;
+    uniform vec4 bBox; uniform vec4 bPar; uniform vec2 bZ; uniform float bK;
+    uniform float rN; uniform vec4 rBox[${NR}]; uniform vec4 rPar[${NR}]; uniform vec2 rZ[${NR}]; uniform vec3 rCol[${NR}];
     varying vec3 vP;
     float banda(float x, float a, float b, float s) {
       float lo = a <= 0.0 ? 1.0 : smoothstep(a - s, a + s, x);
       float hi = b >= 9.0 ? 1.0 : 1.0 - smoothstep(b - s, b + s, x);
       return lo * hi;
     }
-    float zona(vec4 bx, vec3 pr, vec2 zr) {
+    float zona(vec4 bx, vec4 pr, vec2 zr) {
       vec3 n = vP / ${ALTO.toFixed(1)};
       float lx = abs(n.x) - pr.z * (0.82 - n.y);
-      float wz = (zr.x < -8.0 ? 1.0 : smoothstep(zr.x - pr.y, zr.x + pr.y, n.z)) * (zr.y > 8.0 ? 1.0 : 1.0 - smoothstep(zr.y - pr.y, zr.y + pr.y, n.z));
-      float w = banda(n.y, bx.x, bx.y, pr.y) * banda(lx, bx.z, bx.w, pr.y) * wz;
+      float sz = pr.w > 0.5 ? 0.008 : pr.y;
+      float wz = (zr.x < -8.0 ? 1.0 : smoothstep(zr.x - sz, zr.x + sz, n.z)) * (zr.y > 8.0 ? 1.0 : 1.0 - smoothstep(zr.y - sz, zr.y + sz, n.z));
+      float w;
+      if (pr.w > 0.5) { // elipse difusa: centro (altura media, eje), radios de la caja
+        vec2 c = vec2(bx.x + bx.y, bx.z + bx.w) * 0.5, r = vec2(bx.y - bx.x, bx.w - bx.z) * 0.5;
+        float d = length((vec2(n.y, lx) - c) / r);
+        w = 1.0 - smoothstep(1.0 - pr.y, 1.05, d);
+      } else w = banda(n.y, bx.x, bx.y, pr.y) * banda(lx, bx.z, bx.w, pr.y);
       float zf = smoothstep(-0.012, 0.012, n.z);          // 0 adelante, 1 atrás
-      return w * (pr.x > 0.5 ? 1.0 - zf : (pr.x < -0.5 ? zf : 1.0));
+      return w * wz * (pr.x > 0.5 ? 1.0 - zf : (pr.x < -0.5 ? zf : 1.0));
+    }
+    // rgb = color del resaltado, a = intensidad. Zona activa o, en la pantalla final, las zonas con su color de prioridad.
+    vec4 realce() {
+      float a = zona(aBox, aPar, aZ) * aK;
+      vec3 cz = vec3(0.0); float cw = 0.0;
+      for (int i = 0; i < ${NR}; i++) {
+        if (float(i) >= rN) break;
+        float w = zona(rBox[i], rPar[i], rZ[i]);
+        cz = cz * (1.0 - w) + rCol[i] * w; cw = cw * (1.0 - w) + w;
+      }
+      return cw > 0.001 ? vec4(cz / cw, cw) : vec4(aCol, a);
     }`;
   const VERT = `varying vec3 vN; varying vec3 vV;
     void main() {
@@ -116,16 +146,21 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
     fragmentShader: GLSL_ZONA + `
       uniform float t; varying vec3 vN; varying vec3 vV;
       void main() {
-        float fr = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0);
-        vec3 base = vec3(0.07, 0.078, 0.092) + vec3(0.50, 0.54, 0.60) * fr;
-        vec3 azul = vec3(0.30, 0.62, 1.0);
-        float a = zona(aBox, aPar, aZ) * aK;
+        vec3 N = normalize(vN), V = normalize(vV);
+        float ndv = clamp(dot(N, V), 0.0, 1.0);
+        float fr = pow(1.0 - ndv, 2.4);                                   // borde: rim de frente
+        float key = clamp(dot(N, normalize(vec3(-0.5, 0.7, 0.55))) * 0.5 + 0.5, 0.0, 1.0);
+        float luz2 = pow(clamp(dot(N, normalize(vec3(0.8, 0.1, -0.6))) * 0.5 + 0.5, 0.0, 1.0), 3.0); // contraluz suave
+        float hh = clamp(vP.y / ${ALTO.toFixed(1)}, 0.0, 1.0);
+        vec3 base = mix(vec3(0.040, 0.054, 0.072), vec3(0.085, 0.108, 0.135), hh) * (0.5 + 1.0 * key * key);
+        base += vec3(0.30, 0.42, 0.54) * fr * 0.85 + vec3(0.14, 0.24, 0.34) * luz2 * 0.55;
+        vec4 r = realce(); vec3 col = r.rgb; float a = r.a;
         float b = zona(bBox, bPar, bZ) * bK * (1.0 - a);
-        float pulso = 0.85 + 0.15 * sin(t * 2.4);
+        float pulso = 0.93 + 0.07 * sin(t * 2.2);
         vec3 c = base;
-        c = mix(c, base * 0.45 + azul * (0.30 + 0.70 * fr) * pulso, a);       // zona activa
-        c += azul * a * 0.10 * pulso;                                          // resplandor
-        c = mix(c, base + azul * (0.10 + 0.30 * fr), b * 0.7);                // hover, apenas
+        c = mix(c, base * 0.4 + col * (0.30 + 0.5 * fr + 0.3 * key) * pulso, a * 0.92);   // zona
+        c += col * a * (0.05 + 0.18 * fr) * pulso;                                          // resplandor
+        c = mix(c, base + vec3(0.36, 0.7, 1.0) * (0.08 + 0.26 * fr), b * 0.7);             // hover, apenas
         gl_FragColor = vec4(c, 1.0);
       }`,
   });
@@ -136,10 +171,11 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
     fragmentShader: GLSL_ZONA + `
       uniform float k;
       void main() {
-        float a = zona(aBox, aPar, aZ) * aK, b = zona(bBox, bPar, bZ) * bK * (1.0 - a);
-        vec3 gris = vec3(0.60, 0.65, 0.72), azul = vec3(0.45, 0.76, 1.0);
-        vec3 c = mix(gris, azul, clamp(a * 1.4 + b * 0.5, 0.0, 1.0));
-        gl_FragColor = vec4(c, (0.42 + 0.5 * a + 0.2 * b) * k);
+        vec4 r = realce(); float a = r.a, b = zona(bBox, bPar, bZ) * bK * (1.0 - a);
+        vec3 gris = vec3(0.60, 0.65, 0.72);
+        vec3 c = mix(gris, mix(r.rgb, vec3(1.0), 0.35), clamp(a * 1.4, 0.0, 1.0));
+        c = mix(c, vec3(0.45, 0.76, 1.0), clamp(b * 0.5, 0.0, 1.0));
+        gl_FragColor = vec4(c, (0.40 + 0.5 * a + 0.2 * b) * k);
       }`,
   });
 
@@ -147,8 +183,16 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
   function aplicarZona(prefijo, g) {
     const bx = U[prefijo + "Box"].value, pr = U[prefijo + "Par"].value, zr = U[prefijo + "Z"].value;
     if (!g) { U[prefijo + "K"].value = 0; return; }
-    bx.set(g.h[0], g.h[1], g.lx[0], g.lx[1]); pr.set(g.lado, g.soft, g.sesgo); zr.set(g.z[0], g.z[1]);
+    bx.set(g.h[0], g.h[1], g.lx[0], g.lx[1]); pr.set(g.lado, g.soft, g.sesgo, g.oval ? 1 : 0); zr.set(g.z[0], g.z[1]);
     U[prefijo + "K"].value = g.tenue ? 0.3 : 1;
+  }
+  // Pantalla final: cada zona con hallazgos, con el color de su prioridad más alta.
+  function aplicarResumen(lista) { // [[geo, [r, g, b]], ...] de general a específico
+    lista = lista.slice(0, NR); U.rN.value = lista.length;
+    lista.forEach(([g, c], i) => {
+      U.rBox.value[i].set(g.h[0], g.h[1], g.lx[0], g.lx[1]); U.rPar.value[i].set(g.lado, g.soft, g.sesgo, g.oval ? 1 : 0);
+      U.rZ.value[i].set(g.z[0], g.z[1]); U.rCol.value[i].set(...c);
+    });
   }
 
   let cuerpo, bordes, caraLineas, sexoCargado = null, cargaId = 0;
@@ -226,37 +270,83 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
   }
   cargarCuerpo(sexoPerfil());
 
-  // ---------- Cámara: vuelo suave en esféricas (no cruza el cuerpo al girar al otro lado) ----------
-  const dTarget = new THREE.Vector3(0, 0.9, 0), dSph = new THREE.Spherical(4.2, Math.PI / 2, Math.PI);
-  const sph = new THREE.Spherical(), off = new THREE.Vector3();
-  let volando = false, ultimaAccion = 0;
+  // ---------- Cámara: vuelo con ease en esféricas (no cruza el cuerpo al girar al otro lado) ----------
+  const dTarget = new THREE.Vector3(0, 0.9, 0);
+  const sph = new THREE.Spherical(), off = new THREE.Vector3(), dSph = new THREE.Spherical();
+  const tw = { t0: 0, dur: 1, t: new THREE.Vector3(), dT: new THREE.Vector3(), r: 0, dr: 0, phi: 0, dphi: 0, th: 0, dth: 0 };
+  let volando = false, ultimaAccion = 0, vistaEntera = true, vistaActual = null;
   const tocado = () => { ultimaAccion = performance.now(); };
-  const mirarDestino = (target, pos) => { dTarget.copy(target); dSph.setFromVector3(off.copy(pos).sub(target)); volando = true; };
+  const mirarDestino = (target, pos) => {
+    off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
+    dTarget.copy(target); dSph.setFromVector3(off.copy(pos).sub(target));
+    if (quieto.matches) { controls.target.copy(target); camera.position.copy(pos); volando = false; return; }
+    tw.t.copy(controls.target); tw.dT.copy(target).sub(tw.t);
+    tw.r = sph.radius; tw.dr = dSph.radius - sph.radius; tw.phi = sph.phi; tw.dphi = dSph.phi - sph.phi;
+    tw.th = sph.theta; tw.dth = ((dSph.theta - sph.theta + 3 * Math.PI) % (2 * Math.PI)) - Math.PI; // camino corto
+    tw.dur = Math.min(1.3, 0.6 + 0.5 * (tw.dT.length() + Math.abs(tw.dr) * 0.5 + Math.abs(tw.dth) * 0.4));
+    tw.t0 = performance.now() / 1000; volando = true;
+  };
 
-  pintarZona = function (instantaneo) {
-    if (!cuerpo) return;
-    const paso = PASOS[estado.paso];
-    const z = geoDe(ZONAS.find(z => z.id === paso.id));
-    aplicarZona("a", z);
-    const v = z ? z.vista : { giro: 0.3, h: 0.5, zoom: 1 };
-    const dist = 4.2 / v.zoom, ty = v.h * ALTO;
+  // Distancia para que entren `alto` x `ancho` metros en el contenedor actual (apaisado, bajito o vertical).
+  function distanciaPara(v) {
+    const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    return Math.min(controls.maxDistance, Math.max(controls.minDistance, Math.max(v.alto / (2 * tv), v.ancho / (2 * tv * camera.aspect)) + 0.12));
+  }
+  function encuadrar(v, instantaneo) {
+    const ty = v.h * ALTO, dist = distanciaPara(v);
     const t = new THREE.Vector3(0, ty, 0);
-    const p = new THREE.Vector3(Math.sin(v.giro) * dist, ty + 0.12 / v.zoom + 0.1, -Math.cos(v.giro) * dist);
+    const p = new THREE.Vector3(Math.sin(v.giro) * dist, ty + 0.04 + v.alto * 0.08, -Math.cos(v.giro) * dist);
+    vistaActual = v; vistaEntera = v.alto > 1.8;
     tocado();
     if (instantaneo) { controls.target.copy(t); camera.position.copy(p); mirarDestino(t, p); volando = false; }
     else mirarDestino(t, p);
+  }
+
+  // Prioridad de cada zona: la del turno más urgente que sale de sus hallazgos (misma regla que la lista de turnos).
+  const PRIO = { pronto: [4, [0.941, 0.541, 0.478]], alta: [3, [0.949, 0.722, 0.4]], media: [2, [0.486, 0.769, 0.949]], baja: [1, [0.498, 0.82, 0.682]] };
+  function prioridadesZonas() {
+    const out = {}; // id de zona -> prio
+    if (typeof hallazgosZonas !== "function" || typeof turnos !== "function") return out;
+    try {
+      const prioEsp = Object.fromEntries(turnos().map(t => [t.esp, t.prio]));
+      for (const h of hallazgosZonas()) {
+        if (h.tipo === "contexto") continue;
+        const id = h.zona || ZONAS.find(z => h.it && z.items.includes(h.it))?.id;
+        const p = h.alerta ? "pronto" : prioEsp[h.esp] || "baja";
+        if (id && (!out[id] || PRIO[p][0] > PRIO[out[id]][0])) out[id] = p;
+      }
+    } catch (e) { /* minutas.js todavía no cargó: cuerpo neutro */ }
+    return out;
+  }
+  let firmaRes = "";
+  function pintarResumen() {
+    const pr = prioridadesZonas();
+    firmaRes = JSON.stringify(pr);
+    // de general a específico: la última zona dibujada gana donde se superponen
+    aplicarResumen([...ZONA_ORDEN].reverse().filter(id => pr[id] && ZONA_GEO[id]).map(id => [ZONA_GEO[id], PRIO[pr[id]][1]]));
+  }
+
+  pintarZona = function (instantaneo) {
+    if (!cuerpo) return;
+    const paso = PASOS[estado.paso], resumen = paso.id === "resumen";
+    const z = resumen ? null : geoDe(ZONAS.find(z => z.id === paso.id));
+    aplicarZona("a", z);
+    if (resumen) pintarResumen(); else { U.rN.value = 0; firmaRes = ""; }
+    encuadrar(z ? z.vista : V(0.25, 0.5, 2.0, 1.5), instantaneo);
   };
 
   // ---------- Puntos de hallazgos (se re-leen cada medio segundo: las respuestas cambian sin cambiar de paso) ----------
   let firmaHall = "", proxHall = 0;
   function actualizarHallazgos(ahora) {
     if (ahora < proxHall) return; proxHall = ahora + 0.5;
+    if (PASOS[estado.paso]?.id === "resumen" && JSON.stringify(prioridadesZonas()) !== firmaRes) pintarResumen();
     if (typeof hallazgos !== "function" || typeof ZONAS === "undefined") return;
     let hs = []; try { hs = hallazgos(); } catch (e) { return; }
     const con = ZONAS.filter(z => hs.some(h => h.it && z.items.includes(h.it)) || estado.notas?.[z.id]?.trim()).map(z => z.id);
-    const firma = con.join();
+    const resumen = PASOS[estado.paso]?.id === "resumen"; // ahí el color de la zona ya dice dónde hay hallazgos
+    const firma = con.join() + resumen;
     if (firma === firmaHall) return; firmaHall = firma;
-    for (const [id, m] of Object.entries(puntosHall)) m.visible = con.includes(id);
+    for (const [id, m] of Object.entries(puntosHall)) m.visible = !resumen && con.includes(id);
   }
 
   // ---------- Hover y clic ----------
@@ -308,29 +398,31 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
   };
   let viendoFrente = null;
 
+  // El canvas sigue el tamaño real de #escena (el layout cambia en celular), no el de la ventana.
+  let ancho = 0, alto = 0;
   function resize() {
-    const w = cont.clientWidth, h = cont.clientHeight;
+    const w = Math.max(1, cont.clientWidth), h = Math.max(1, cont.clientHeight);
+    if (w === ancho && h === alto) return;
+    const primera = !ancho; ancho = w; alto = h;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (vistaActual && !primera) encuadrar(vistaActual, false);
   }
-  addEventListener("resize", resize); resize();
+  new ResizeObserver(resize).observe(cont); resize();
 
   const reloj = new THREE.Clock();
   renderer.setAnimationLoop(() => {
-    const dt = Math.min(reloj.getDelta(), 0.05), t = reloj.elapsedTime;
+    reloj.getDelta(); const t = quieto.matches ? 0 : reloj.elapsedTime;
     U.t.value = t;
     if (volando) {
-      const k = 1 - Math.exp(-dt * 4.5);
-      off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
-      controls.target.lerp(dTarget, k);
-      sph.radius += (dSph.radius - sph.radius) * k;
-      sph.phi += (dSph.phi - sph.phi) * k;
-      sph.theta += (((dSph.theta - sph.theta + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * k;
+      const u = Math.min(1, (performance.now() / 1000 - tw.t0) / tw.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      controls.target.copy(tw.t).addScaledVector(tw.dT, e);
+      sph.set(tw.r + tw.dr * e, tw.phi + tw.dphi * e, tw.th + tw.dth * e);
       camera.position.copy(controls.target).add(off.setFromSpherical(sph));
-      volando = controls.target.distanceTo(dTarget) > 0.002 || Math.abs(sph.radius - dSph.radius) > 0.002
-        || Math.abs(((dSph.theta - sph.theta + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) > 0.002;
+      volando = u < 1;
     }
-    // Giro lento solo en vistas del cuerpo entero y con la mano afuera del mouse
-    controls.autoRotate = !volando && controls.getDistance() > 3 && performance.now() - ultimaAccion > 10000;
+    // Giro lento solo en vistas del cuerpo entero, sin movimiento reducido y con la mano afuera
+    controls.autoRotate = !quieto.matches && !volando && vistaEntera && performance.now() - ultimaAccion > 10000;
     const frente = Math.abs(Math.atan2(camera.position.x, camera.position.z)) > Math.PI / 2;
     if (frente !== viendoFrente) { viendoFrente = frente; btn.textContent = frente ? "Ver espalda" : "Ver de frente"; }
     for (const m of Object.values(puntosHall)) if (m.visible) { m.quaternion.copy(camera.quaternion); m.children[1].scale.setScalar(1 + 0.12 * Math.sin(t * 3)); }
