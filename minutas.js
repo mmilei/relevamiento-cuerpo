@@ -215,35 +215,71 @@ function importar(d) {
 }
 
 // ---------- HTML de una minuta (panel y hoja impresa) ----------
-const lis = xs => `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-function minutaHTML(t, { respuestas = false } = {}) {
+const lis = (xs, cls = "") => `<ul${cls ? ` class="${cls}"` : ""}>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+// imprimir: hoja A4 (preguntas con casilla para tildar, datos de la persona van aparte en el encabezado).
+function minutaHTML(t, { respuestas = false, imprimir = false } = {}) {
   const m = minuta(t);
+  const contexto = imprimir ? m.contexto.slice(datosTexto().length) : m.contexto;
   let h = `<p class="mi-vengo">${esc(m.vengo)}</p>`;
   if (m.noto.length) h += `<h4>Lo que noto</h4>${lis(m.noto)}${m.notoMas ? `<p class="mi-mas">y ${m.notoMas} más en la app</p>` : ""}`;
   if (m.controles.length) h += `<h4>Controles atrasados</h4>${lis(m.controles)}`;
-  if (m.pedir.length) h += `<h4>Quiero pedir o preguntar</h4>${lis(m.pedir)}${m.pedirMas ? `<p class="mi-mas">y ${m.pedirMas} más en la app</p>` : ""}`;
-  if (m.contexto.length) h += `<h4>Contexto</h4>${lis(m.contexto)}`;
+  if (m.pedir.length) h += `<h4>Quiero pedir o preguntar</h4>${lis(m.pedir, imprimir ? "chk" : "")}${m.pedirMas ? `<p class="mi-mas">y ${m.pedirMas} más en la app</p>` : ""}`;
+  if (contexto.length) h += `<h4>${imprimir ? "Hábitos" : "Contexto"}</h4>${lis(imprimir ? contexto.map(x => x.replace(/^Hábitos: /, "")) : contexto)}`;
   h += `<h4>Qué llevar</h4><p>${esc(m.llevar.join(", "))}.</p>`;
-  if (respuestas) h += `<h4>Respuestas del médico</h4>${RESPUESTAS.map(r => `<div class="mi-linea">${esc(r)}:</div>`).join("")}`;
+  if (respuestas) h += `<div class="resp"><h4>Respuestas del médico</h4>${RESPUESTAS.map(r => `<div class="mi-linea">${esc(r)}</div>`).join("")}
+    <p class="cierre-hoja">Turno: fecha ________ hora ______ lugar ______________________</p></div>`;
   return h;
 }
 
-const PRINT_CSS = `body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#111;background:#fff;margin:0}
-.barra{padding:12px 24px;background:#eef2f6;border-bottom:1px solid #ccd}.barra button{font:inherit;padding:6px 14px;cursor:pointer}
-.hoja{padding:28px 36px;page-break-after:always;max-width:760px;margin:0 auto}.hoja:last-child{page-break-after:auto}
-h1{font-size:22px;margin:0 0 2px}.sub{color:#555;margin:0 0 14px;font-size:12px}h4{margin:14px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#2f6fb3}
-ul{margin:0;padding-left:20px}li{margin:2px 0}.mi-vengo{font-size:16px;font-weight:600}.mi-mas{color:#666;font-size:12px;margin:2px 0}
-.mi-linea{border-bottom:1px solid #999;margin-top:22px;padding-bottom:2px;color:#555}
-.por{background:#f3f6fa;border-left:3px solid #2f6fb3;padding:6px 10px;font-size:12px;margin-bottom:10px}
-@media print{.barra{display:none}.hoja{padding:0;max-width:none}}`;
+// Hoja A4 pensada para llevar en papel o guardar como PDF. En pantalla se ve la hoja sobre fondo gris.
+const PRINT_CSS = `@page{size:A4;margin:14mm 15mm 16mm;
+  @bottom-left{content:"Relevamiento del cuerpo · ayuda a ordenar la consulta, no la reemplaza";font:8pt "Segoe UI",Arial,sans-serif;color:#7a8594}
+  @bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt "Segoe UI",Arial,sans-serif;color:#7a8594}}
+*{box-sizing:border-box}
+body{font:10pt/1.45 "Segoe UI","Helvetica Neue",Arial,sans-serif;color:#14202b;background:#e6eaef;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.barra{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;padding:10px 24px;background:#14202b;color:#cdd6df;font-size:13px}
+.barra button{font:inherit;font-weight:600;padding:7px 16px;border:0;border-radius:6px;background:#7cc4f2;color:#07131d;cursor:pointer}
+.hoja{width:210mm;min-height:297mm;margin:16px auto;padding:14mm 15mm 16mm;background:#fff;box-shadow:0 2px 14px rgba(20,32,43,.18)}
+.cab{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #1f4e79;padding-bottom:6px;margin-bottom:14px;font-size:9pt;color:#5b6775}
+.marca{font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#1f4e79}
+.tit{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.tit .nro{flex-basis:100%;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;color:#5b6775}
+h1{font-size:21pt;line-height:1.15;margin:0;font-weight:600;letter-spacing:-.01em}
+.prio{font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid currentColor;border-radius:99px;padding:1px 10px;color:#1f4e79}
+.prio.pronto{color:#b3392a}.prio.alta{color:#a86a00}.prio.baja{color:#2c7a58}
+.por{margin:8px 0 0;font-size:9.5pt;color:#44505e}
+.paciente{margin:12px 0 2px;padding:8px 14px;background:#f2f6fa;border:1px solid #d5dee8;border-radius:6px;break-inside:avoid}
+.paciente h4{margin:0 0 6px}
+.paciente dl{display:grid;grid-template-columns:max-content 1fr;gap:1px 18px;margin:0;font-size:9pt;line-height:1.4}
+.paciente dt{color:#5b6775}.paciente dd{margin:0;font-weight:600}
+h4{margin:16px 0 5px;font-size:8.5pt;letter-spacing:.1em;text-transform:uppercase;color:#1f4e79;font-weight:700;break-after:avoid}
+ul{margin:0;padding-left:18px}li{margin:2px 0}
+ul.chk{list-style:none;padding:0}ul.chk li{position:relative;padding-left:22px;margin:4px 0}
+ul.chk li::before{content:"";position:absolute;left:2px;top:.28em;width:10px;height:10px;border:1.4px solid #5b6775;border-radius:2px}
+.mi-vengo{font-size:13pt;font-weight:600;line-height:1.4;margin:14px 0 0}.mi-mas{color:#6b7683;font-size:9pt;margin:2px 0}
+p{margin:2px 0}
+.resp{break-inside:avoid}.mi-linea{height:12mm;border-bottom:1px solid #9aa5b1;margin-top:3px;font-size:9pt;color:#5b6775}
+.cierre-hoja{margin-top:12px;font-size:9.5pt;color:#44505e;border-top:1px dashed #9aa5b1;padding-top:8px}
+@media print{body{background:#fff}.barra{display:none}.hoja{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;break-after:page}.hoja:last-child{break-after:auto}}`;
+
+const fechaLarga = () => new Date().toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
+function datosPaciente() {
+  const L = datosTexto().map(x => { const i = x.indexOf(": "); return [x.slice(0, i), x.slice(i + 2)]; });
+  if (!L.length) return "";
+  const g = Object.fromEntries(L), sx = [g.Sexo, g.Edad].filter(Boolean).join(", ");
+  const filas = [...(sx ? [["Persona", sx]] : []), ...L.filter(([k]) => !["Sexo", "Edad"].includes(k))];
+  return `<div class="paciente"><h4>Datos de la persona</h4><dl>${filas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>`;
+}
 
 function verMinutas() {
-  const f = hoy();
-  const hojas = turnos().map(t => `<section class="hoja"><h1>${esc(nombreEsp(t.esp))}</h1><p class="sub">Minuta para leer en la consulta · relevamiento del ${f} · turno: ____</p>${minutaHTML(t, { respuestas: true })}</section>`).join("");
+  const f = hoy(), ts = turnos(), datos = datosPaciente(), fl = fechaLarga();
+  const hojas = ts.map((t, i) => `<section class="hoja"><header class="cab"><span class="marca">Relevamiento del cuerpo</span><span>${fl}</span></header>
+    <div class="tit"><div class="nro">Minuta ${i + 1} de ${ts.length}</div><h1>${esc(nombreEsp(t.esp))}</h1><span class="prio ${t.prio}">${PRIO_TXT[t.prio] || t.prio}</span></div>
+    <p class="por">${esc(porQue(t))}</p>${datos}${minutaHTML(t, { respuestas: true, imprimir: true })}</section>`).join("");
   const w = window.open("", "_blank");
   if (!w) return false;
   w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>Minutas ${f}</title><style>${PRINT_CSS}</style>
-    <div class="barra"><button onclick="print()">Imprimir (una hoja por especialista)</button></div>${hojas}</html>`);
+    <div class="barra"><button onclick="print()">Imprimir o guardar como PDF</button><span>${ts.length} minuta${ts.length === 1 ? "" : "s"}, una por hoja</span></div>${hojas}</html>`);
   w.document.close();
   return true;
 }
