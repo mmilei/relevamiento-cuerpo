@@ -202,7 +202,7 @@ window.ZONAS = [
     ],
   },
   {
-    id: "cuello", nombre: "Cuello", sub: "Contracturas, tiroides",
+    id: "cuello", nombre: "Cuello", sub: "Contracturas, bultos",
     items: [
       { id: "cervical", tipo: "sintoma", label: "Dolor o contractura en el cuello", esp: "trauma",
         preguntar: "Dolor cervical o contracturas: ¿corresponde kinesiología?" },

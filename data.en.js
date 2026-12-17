@@ -37,7 +37,7 @@ window.DATA_EN = {
     oidos: { nombre: "Ears", sub: "Hearing, ringing, headphones" },
     nariz: { nombre: "Nose and throat", sub: "Breathing, allergies, throat" },
     boca: { nombre: "Mouth and teeth", sub: "Dentist, gums, jaw" },
-    cuello: { nombre: "Neck", sub: "Tight muscles, thyroid" },
+    cuello: { nombre: "Neck", sub: "Tight muscles, lumps" },
     brazos: { nombre: "Shoulders, arms and hands", sub: "Joints, wrists, nails" },
     pecho: { nombre: "Chest and heart", sub: "Pain, palpitations, breathing, sports clearance" },
     espalda: { nombre: "Back", sub: "Lower back, upper back, posture" },
