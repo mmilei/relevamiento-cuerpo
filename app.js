@@ -78,7 +78,8 @@ function listaZonas() {
     marcas.push((cls.includes("hallazgo") ? "! " : hecho ? "✓ " : parcial ? "◐ " : "○ ") + p.nombre + (pr && pr.n ? `  (${pr.n}/${pr.t})` : ""));
     return `<button class="${cls}" data-i="${i}" aria-label="${esc(p.nombre)}: ${est}"${i === estado.paso ? ' aria-current="step"' : ""}><span class="dot" aria-hidden="true"></span><span class="nm">${esc(p.nombre)}</span>${pr && pr.n ? `<span class="cnt">${pr.n}/${pr.t}</span>` : ""}</button>`;
   }).join("");
-  $("lista").querySelector(".activa")?.scrollIntoView({ block: "nearest" });
+  // Después del layout: el botón del pie puede cambiar de alto en este mismo render y achicar la lista.
+  requestAnimationFrame(() => $("lista").querySelector(".activa")?.scrollIntoView({ block: "nearest" }));
   $("zsel").innerHTML = marcas.map((m, i) => `<option value="${i}"${i === estado.paso ? " selected" : ""}>${esc(m)}</option>`).join("");
   const zv = zonasVisibles(), hechas = zv.filter(z => progresoZona(z).completa).length;
   const pct = Math.round(100 * hechas / zv.length) + "%";

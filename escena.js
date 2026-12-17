@@ -323,7 +323,8 @@ function iniciarEscena({ THREE, GLTFLoader, OrbitControls }) {
       for (const h of hallazgosZonas()) {
         if (h.tipo === "contexto") continue;
         const id = h.zona || ZONAS.find(z => h.it && z.items.includes(h.it))?.id;
-        const p = h.alerta ? "pronto" : prioEsp[h.esp] || "baja";
+        // Solo la zona de la alerta va en coral: el resto de los hallazgos de ese turno no es urgente por contagio.
+        const pe = prioEsp[h.esp] || "baja", p = h.alerta ? "pronto" : pe === "pronto" ? "alta" : pe;
         if (id && (!out[id] || PRIO[p][0] > PRIO[out[id]][0])) out[id] = p;
       }
     } catch (e) { /* minutas.js todavía no cargó: cuerpo neutro */ }

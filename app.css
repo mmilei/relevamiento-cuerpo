@@ -30,7 +30,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .barra { height: 6px; background: var(--line2); border-radius: 3px; overflow: hidden; }
 .barra i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--blue2), var(--blue)); transition: width .5s var(--ease); }
 #avance .txt { color: var(--tx3); font-size: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
-#lista { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--s2); }
+#lista { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--s2); scroll-padding-block: var(--s2); }
 * { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 #zonas button { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; border-radius: var(--r-s);
   color: var(--tx2); font: inherit; font-size: 14px; text-align: left; padding: 7px 12px; cursor: pointer; transition: background .15s, color .15s; }
