@@ -230,7 +230,10 @@ function render() {
         cs.map(c => `<div class="cx"><h3>${esc(c.titulo)}</h3><div class="help">${esc(c.porQue)}</div>${c.preguntas.filter(it => aplica(it.solo)).map(itemHTML).join("")}</div>`).join(""));
   } else {
     const hay = itemsVisibles(z).some(it => (it.tipo === "sintoma" || it.tipo === "pregunta") && !respondido(it));
-    h = `<h2>${esc(z.nombre)}</h2><p class="sub">${esc(z.sub)}</p>` +
+    // Sin sexo en el perfil se muestran las preguntas de los dos: si la zona tiene alguna, se pide acá mismo.
+    const pedirSexo = !estado.datos.sexo && z.items.some(it => it.solo?.sexo)
+      ? `<div class="alerta pedir-sexo">${tr("pedirSexo")}${dchips("sexo", SEXOS())}</div>` : "";
+    h = `<h2>${esc(z.nombre)}</h2><p class="sub">${esc(z.sub)}</p>` + pedirSexo +
       (hay ? `<button class="btn nada" data-nada>${tr("nadaZona")}</button>` : "") + itemsVisibles(z).map(itemHTML).join("") +
       `<label class="campo">${tr("masZona")}</label><textarea data-nota="${z.id}" placeholder="${esc(tr("phMasZona"))}">${esc(estado.notas[z.id])}</textarea>`;
   }

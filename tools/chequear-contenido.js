@@ -12,7 +12,7 @@ const nada = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitiv
 const win = {};
 const ctx = vm.createContext(Object.assign(win, {
   window: win, localStorage: { getItem: () => null, setItem() {} }, navigator: { language: "es", clipboard: {} }, Intl, URLSearchParams,
-  location: { search: "" }, CSS: { escape: s => s }, pintarZona() {}, addEventListener() {}, confirm: () => true,
+  location: { search: "" }, CSS: { escape: s => s }, pintarZona() {}, addEventListener() {}, confirm: () => true, requestAnimationFrame() {},
   document: { documentElement: {}, getElementById: () => nada, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => nada, body: nada },
 }));
 for (const f of ["data.js", "data.en.js", "i18n.js", "ejemplo.js", "prompt-agente.js", "minutas.js", "app.js"])

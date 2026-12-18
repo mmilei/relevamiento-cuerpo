@@ -127,6 +127,8 @@ ol.pasos li { counter-increment: p; position: relative; padding-left: 34px; }
 ol.pasos li::before { content: counter(p); position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
   background: var(--blue-bg); color: var(--blue); font-size: 12px; font-weight: 600; }
 .alerta .btn { display: block; margin-top: var(--s2); }
+.pedir-sexo { margin: 0 0 var(--s3); }
+.pedir-sexo .chips { margin-top: var(--s2); }
 .cx { margin-top: var(--s5); }
 .cx h3 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
 .cx > .help { color: var(--tx3); font-size: 13px; margin: 0 0 var(--s3); }
