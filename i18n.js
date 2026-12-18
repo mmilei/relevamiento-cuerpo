@@ -146,7 +146,7 @@ const UI = {
     tzZona: (i, n) => `Area ${i} of ${n}`,
     estHallazgos: "with findings", estCompleta: "complete", estCurso: "in progress", estSin: "not started",
     avance: (h, n) => `${h} of ${n} areas complete`,
-    irPend: n => `Go to what is pending (${n})`, todoResp: "All answered → see summary",
+    irPend: n => `Pending (${n})`, todoResp: "All answered → see summary",
     pend2: n => `Pending ${n}`, resumen2: "Summary →",
     confirmaEjemploSalir: "Leave the example and start with an empty survey?",
     confirmaBorrar: "Delete all your answers and start over? This cannot be undone.",
