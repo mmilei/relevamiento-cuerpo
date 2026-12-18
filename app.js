@@ -302,3 +302,15 @@ render();
 
 // Cambio de idioma: los textos de data.js ya se tradujeron en setLang; acá se rearma y se redibuja sin tocar las respuestas.
 onLang(() => { traducirTextos(); armarPasos(); guardar(); render(); });
+
+// Aviso de privacidad: una sola vez por navegador. Va aparte del estado para que "Borrar todo" no lo vuelva a mostrar.
+const AVISO_KEY = "relevamiento-cuerpo-aviso";
+if (typeof HTMLDialogElement !== "undefined" && !localStorage.getItem(AVISO_KEY)) {
+  const dlg = document.createElement("dialog");
+  dlg.className = "aviso";
+  dlg.innerHTML = `<h2>${tr("avisoTitulo")}</h2><p>${tr("avisoTexto")}</p><p class="sub">${tr("avisoCopia")}</p>
+    <form method="dialog"><button class="btn pri">${tr("avisoOk")}</button></form>`;
+  dlg.addEventListener("close", () => { localStorage.setItem(AVISO_KEY, "1"); dlg.remove(); });
+  document.body.append(dlg);
+  dlg.showModal();
+}

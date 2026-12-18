@@ -195,3 +195,11 @@ ol.pasos li::before { content: counter(p); position: absolute; left: 0; top: 2px
   body #escena .ayuda { display: none; }
 }
 @media (max-width: 820px) and (max-height: 520px) { body { grid-template-rows: auto 30dvh minmax(0, 1fr); } }
+
+/* Aviso de privacidad (primera visita) */
+dialog.aviso { margin: auto; max-width: 440px; width: calc(100% - 2 * var(--s4)); padding: var(--s5); border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); color: var(--tx); font-family: var(--font); }
+dialog.aviso::backdrop { background: rgba(5, 8, 14, .7); backdrop-filter: blur(3px); }
+dialog.aviso h2 { margin: 0 0 var(--s3); font-size: 20px; }
+dialog.aviso p { margin: 0 0 var(--s3); line-height: 1.5; }
+dialog.aviso form { margin-top: var(--s4); }
+dialog.aviso .btn { width: 100%; }
