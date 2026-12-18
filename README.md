@@ -1,5 +1,7 @@
 # Relevamiento del cuerpo
 
+**Try it:** https://mmilei.github.io/relevamiento-cuerpo/ (comes with a fictional example under "Ver ejemplo" / "View example").
+
 A single-page tool to survey your own body from head to toe after years without seeing a doctor. For each body area you say when you last had a checkup and what bothers you; at the end you get a prioritized list of medical appointments and one short brief per specialist, written to be read aloud in the consultation.
 
 ![Summary screen with the ordered appointments](docs/captura.png)
