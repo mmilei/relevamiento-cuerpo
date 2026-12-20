@@ -10,7 +10,7 @@ It is a planning aid, not a diagnostic tool. The whole app, including the briefs
 
 ## Use
 
-Open `index.html` by double click (it runs from `file://`; no server, no build, no install). An internet connection is needed once per load because the 3D viewer, three.js, is fetched from a CDN.
+Open `index.html` by double click (it runs from `file://`; no server, no build, no install). An internet connection is needed once per load because the 3D viewer, three.js, is fetched from a CDN (the Inter font comes from Google Fonts; without it the page falls back to the system font).
 
 1. **Before you start** (Antes de arrancar): sex, age, medication, physical activity, allergies, history, family history and anything else you want to add. These adjust which questions you see. The **View example** (Ver ejemplo) button loads a fictional person so you can see the result without filling anything in.
 2. One step per body area, head to toe. Click on the model to jump to an area. **Nothing in this area** (Nada en esta zona) answers "no" to whatever is left.
@@ -21,7 +21,7 @@ Progress is saved in the browser's `localStorage`, so you can stop and continue 
 
 ## Privacy
 
-Everything is computed and stored in your browser. Nothing is sent anywhere, there are no analytics, and the only network request is three.js from `cdn.jsdelivr.net`. Your answers leave the page only if you download an export or press **Copy prompt for your agent** and paste it somewhere.
+Everything is computed and stored in your browser. Nothing is sent anywhere, there are no analytics, and the only network requests are three.js from `cdn.jsdelivr.net` and the Inter font from Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), which receive your IP like any web request but none of your answers. Your answers leave the page only if you download an export or press **Copy prompt for your agent** and paste it somewhere.
 
 ## Export
 
